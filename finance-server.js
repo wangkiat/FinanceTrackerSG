@@ -204,6 +204,21 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
+  if (request.method === "GET" && request.url === "/api/instance"
+    && process.env.FINANCE_INSTANCE_TOKEN
+    && request.headers["x-finance-instance"] === process.env.FINANCE_INSTANCE_TOKEN) {
+    send(response, 204, "text/plain; charset=utf-8", "");
+    return;
+  }
+
+  if (request.method === "POST" && request.url === "/api/instance/stop"
+    && process.env.FINANCE_INSTANCE_TOKEN
+    && request.headers["x-finance-instance"] === process.env.FINANCE_INSTANCE_TOKEN) {
+    send(response, 200, "text/plain; charset=utf-8", "Stopping.");
+    server.close();
+    return;
+  }
+
   if (request.method === "GET" && (request.url === "/" || request.url === "/finance-dashboard.html")) {
     try {
       const html = await fs.readFile(HTML_PATH);

@@ -40,6 +40,11 @@
         </label>
         <button class="button primary setup-submit" type="submit">Create my dashboard</button>
       </form>
+      <div class="welcome-import">
+        <p>Already have a Finance Tracker backup?</p>
+        <button class="button" type="button" id="welcomeImportButton">Import a backup</button>
+        <input id="welcomeImportFile" class="file-input" type="file" accept="application/json,.json" aria-label="Choose a finance tracker backup">
+      </div>
       <p class="welcome-privacy">No account, cloud sync, or third-party service is required. You can change these preferences later in Settings.</p>
     </div>
   </section>
@@ -865,7 +870,7 @@
 
       $("#setupForm").addEventListener("submit", async (event) => {
         event.preventDefault();
-        if (!ready || !await savePreferences("setup")) return;
+        if (!ready || importing || !await savePreferences("setup")) return;
         showDashboard();
         setupSectionNavigation();
       });
@@ -1193,6 +1198,7 @@
         if (button.id === "addTargetButton") addTarget();
         if (button.id === "exportButton") exportData();
         if (button.id === "importButton") $("#importFile").click();
+        if (button.id === "welcomeImportButton" && !importing) $("#welcomeImportFile").click();
         if (button.dataset.action === "remove-asset") {
           const index = state.assets.findIndex((item) => item.id === button.dataset.id);
           if (index < 0) return;
@@ -1228,16 +1234,32 @@
         }
       }
 
-      $("#importFile").addEventListener("change", async (event) => {
-        if (!ready) return;
-        const file = event.target.files && event.target.files[0];
+      let importing = false;
+      async function importBackup(event) {
+        if (!ready || importing) return;
+        const input = event.currentTarget;
+        const file = input.files && input.files[0];
         if (!file) return;
+        const fromWelcome = !$("#welcomeScreen").hidden;
+        importing = true;
+        $("#welcomeImportButton").disabled = true;
+        $("#setupForm button[type=submit]").disabled = true;
         try {
-          const imported = normalizeState(JSON.parse(await file.text()));
+          const backup = JSON.parse(await file.text());
+          if (!backup || typeof backup !== "object" || Array.isArray(backup)
+            || !Array.isArray(backup.assets) || !Array.isArray(backup.cpf) || !Array.isArray(backup.targets)
+            || !isDateString(backup.snapshotDate)) {
+            throw new Error("This file is not a valid Finance Tracker backup.");
+          }
+          const imported = normalizeState(backup);
           const previous = state;
           state = imported;
           if (await persist()) {
             render();
+            if (fromWelcome && state.settings.setupComplete) {
+              showDashboard();
+              setupSectionNavigation();
+            }
             showToast("Your data file has been updated from the backup.");
           } else {
             state = previous;
@@ -1246,9 +1268,15 @@
         } catch (error) {
           showToast(`Could not import that file: ${error.message}`, true);
         } finally {
-          event.target.value = "";
+          input.value = "";
+          $("#welcomeImportButton").disabled = false;
+          $("#setupForm button[type=submit]").disabled = false;
+          importing = false;
         }
-      });
+      }
+
+      $("#importFile").addEventListener("change", importBackup);
+      $("#welcomeImportFile").addEventListener("change", importBackup);
 
       async function initialize() {
         try {

@@ -2,7 +2,19 @@
 
 This repository contains a local-first personal finance dashboard.
 
-## Local finance dashboard
+## Install on Windows
+
+Download and run `FinanceTrackerSG-Setup.exe` from a trusted release. The installer includes Node.js and creates a desktop shortcut; there is no need to install Node.js or Git. Open the shortcut and complete the welcome setup.
+
+The installed app stores financial data in `%LOCALAPPDATA%\FinanceTrackerSG\finance-data.json`, separate from the program files. Updating or uninstalling the app does not intentionally delete this data. Back it up with **Export**, especially before uninstalling. To transfer data from an existing checkout, export it there and select **Import a backup** on the welcome screen or **Import** in the dashboard. Closing the browser does not stop the local server; it stops when you sign out or restart Windows. The installer stops its server before an update or uninstall.
+
+The installer is not code-signed, so Windows may display a security warning. Only run an installer obtained from a source you trust.
+
+### Build the installer
+
+On 64-bit Windows, install Inno Setup 6 and the .NET Framework 4 C# compiler, then run `powershell -ExecutionPolicy Bypass -File installer\build-installer.ps1`. The build creates the native launcher and icon, downloads the official Node.js Windows runtime, and checks its SHA-256 checksum. The output is `dist\FinanceTrackerSG-Setup.exe`; personal finance data is not included.
+
+## Run from a checkout
 
 Install Node.js 18 or later, then run `start-finance-tracker.bat` on Windows. No npm installation is required. On first launch, the dashboard creates a blank `finance-data.json` and opens a welcome setup page. Choose a currency and number format, optionally enable the Singapore-specific CPF sections, and then manage accounts, targets, appearance, and preferences from the dashboard and its **Settings** page.
 

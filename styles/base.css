@@ -177,6 +177,8 @@
     .settings-check strong { font-size: 14.3px; }
     .settings-check small { color: var(--muted); font-size: 13.2px; font-weight: 450; line-height: 1.5; }
     .setup-submit { justify-self: start; min-height: 44px; padding-right: 18px; padding-left: 18px; }
+    .welcome-import { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .welcome-import p { margin: 0; color: var(--muted); font-size: 13.2px; }
     .welcome-privacy { margin: 20px 0 0; color: var(--muted); font-size: 12.1px; line-height: 1.6; }
     .settings-form > .settings-check, .settings-actions { grid-column: 1 / -1; }
     .settings-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 3px; }
