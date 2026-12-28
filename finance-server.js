@@ -17,6 +17,7 @@ const HTML_PATH = path.join(__dirname, "finance-dashboard.html");
 const THEME_PACKS_PATH = path.join(__dirname, "themes", "packs");
 const STATIC_ASSETS = new Map([
   ["/styles/base.css", path.join(__dirname, "styles", "base.css")],
+  ["/styles/brand-icon.png", path.join(__dirname, "styles", "brand-icon.png")],
   ["/styles/seasonal-decorations.css", path.join(__dirname, "styles", "seasonal-decorations.css")],
   ["/themes/evergreen.css", path.join(__dirname, "themes", "evergreen.css")],
   ["/themes/sunrise.css", path.join(__dirname, "themes", "sunrise.css")],
@@ -83,17 +84,29 @@ function validAmount(value) {
 
 function validCpfGoals(goals) {
   const projection = goals && goals.projection;
-  if (!goals || !Number.isInteger(goals.targetYear)
+  if (!goals
+    || (goals.birthYear != null && (!Number.isInteger(goals.birthYear)
+      || goals.birthYear < 1900 || goals.birthYear > new Date().getFullYear()))
+    || (goals.birthYear != null && goals.targetYear !== goals.birthYear + 55)
+    || (goals.birthYear == null && goals.targetYear !== null && !Number.isInteger(goals.targetYear))
+    || (goals.payoutAge !== undefined && (!Number.isInteger(goals.payoutAge)
+      || goals.payoutAge < 65 || goals.payoutAge > 70))
     || !CPF_TIERS.includes(goals.selectedTier)
-    || !projection || !Number.isInteger(projection.baseYear) || projection.baseYear >= goals.targetYear
+    || !projection || !Number.isInteger(projection.baseYear)
     || typeof projection.baseBRS !== "number" || !Number.isFinite(projection.baseBRS) || projection.baseBRS <= 0
     || typeof projection.annualGrowthRate !== "number" || !Number.isFinite(projection.annualGrowthRate) || projection.annualGrowthRate <= -1
     || !Number.isInteger(projection.rateStartYear) || !Number.isInteger(projection.rateEndYear)
     || projection.rateEndYear <= projection.rateStartYear
     || !Number.isInteger(projection.frsMultiplier) || projection.frsMultiplier <= 0
-    || !Number.isInteger(projection.ersMultiplier) || projection.ersMultiplier <= 0) return false;
-  return Number.isFinite(projection.baseBRS
-    * Math.pow(1 + projection.annualGrowthRate, goals.targetYear - projection.baseYear));
+    || !Number.isInteger(projection.ersMultiplier) || projection.ersMultiplier <= 0
+    || (goals.goalBasisPoints !== undefined && (!Number.isInteger(goals.goalBasisPoints)
+      || goals.goalBasisPoints < 0 || goals.goalBasisPoints > projection.ersMultiplier * 10000
+      || goals.goalBasisPoints % 10 !== 0))
+    || (goals.manualGoalAmount != null && (!validAmount(goals.manualGoalAmount)
+      || !Number.isSafeInteger(Math.round(goals.manualGoalAmount * 100))))) return false;
+  if (goals.targetYear !== null && goals.targetYear >= projection.baseYear && !Number.isFinite(projection.baseBRS
+    * Math.pow(1 + projection.annualGrowthRate, goals.targetYear - projection.baseYear))) return false;
+  return true;
 }
 
 function validSettings(settings) {
@@ -133,7 +146,10 @@ function createDefaultData() {
     ],
     cpfGoals: {
       selectedTier: "FRS",
-      targetYear: 2049,
+      birthYear: null,
+      targetYear: null,
+      payoutAge: 65,
+      goalBasisPoints: 20000,
       projection: {
         baseYear: 2027,
         baseBRS: 114100,
@@ -239,9 +255,10 @@ const server = http.createServer(async (request, response) => {
   if (request.method === "GET" && STATIC_ASSETS.has(request.url)) {
     try {
       const content = await fs.readFile(STATIC_ASSETS.get(request.url));
-      send(response, 200, "text/css; charset=utf-8", content);
+      const contentType = request.url === "/styles/brand-icon.png" ? "image/png" : "text/css; charset=utf-8";
+      send(response, 200, contentType, content);
     } catch (error) {
-      send(response, 500, "text/plain; charset=utf-8", `Could not read stylesheet: ${error.message}`);
+      send(response, 500, "text/plain; charset=utf-8", `Could not read static asset: ${error.message}`);
     }
     return;
   }

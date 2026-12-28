@@ -14,8 +14,8 @@
       padding: 28px 18px 20px; border-right: 1px solid var(--line); background: var(--sidebar-bg);
     }
     .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; font-size: 17.6px; font-weight: 770; letter-spacing: -.035em; }
-    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 12px; background: var(--accent); color: var(--accent-contrast); }
-    .brand-mark svg { width: 19px; height: 19px; }
+    .brand-mark { display: grid; width: 34px; height: 34px; flex: none; place-items: center; }
+    .brand-mark img { display: block; width: 34px; height: 34px; }
     .workspace-label { margin: 34px 10px 10px; color: var(--subtle); font-size: 12.1px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
     .nav { display: grid; gap: 5px; }
     .nav a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; color: var(--nav-ink); font-size: 15.4px; font-weight: 620; text-decoration: none; }
@@ -87,6 +87,8 @@
     .remove-button:hover { background: var(--remove-hover-bg); color: var(--danger); }
     .remove-button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; }
     tfoot td { padding-top: 13px; border-top: 1px solid var(--line); border-bottom: 0; color: var(--ink); font-weight: 750; }
+    #assetFoot td { padding-top: 15px; padding-bottom: 15px; background: var(--accent-soft); color: var(--accent-strong); font-weight: 800; }
+    #assetFoot td:nth-child(2) { font-size: 16px; }
     .empty-cell { padding: 28px 16px; color: var(--muted); text-align: center; }
     .allocation-card { display: flex; flex-direction: column; padding: 18px; }
     .card-heading { display: flex; align-items: center; justify-content: space-between; font-size: 14.3px; font-weight: 730; }
@@ -109,18 +111,43 @@
     .cpf-rate { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .cpf-total { display: flex; justify-content: space-between; padding: 13px 17px; border-top: 1px solid var(--line); font-size: 14.3px; font-weight: 750; }
     .cpf-goals-card { padding: 17px 0 1px; }
+    .cpf-birth-help { margin: 0 17px 16px; color: var(--muted); font-size: 13.2px; line-height: 1.5; }
+    .cpf-birth-help a { color: var(--accent-strong); font-weight: 650; }
     .cpf-goal-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 17px 16px; }
     .cpf-goal-controls .section-subtitle { max-width: 560px; line-height: 1.5; }
+    .cpf-goal-slider { flex: 0 1 310px; min-width: 230px; }
+    .cpf-goal-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 12px; }
+    .cpf-goal-heading span { color: var(--muted); font-size: 12.1px; font-weight: 700; }
+    .cpf-goal-value { padding: 3px 4px; border: 0; border-radius: 4px; background: transparent; color: var(--ink); font: inherit; font-size: 12.1px; font-weight: 700; font-variant-numeric: tabular-nums; text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+    .cpf-goal-value:focus-visible { outline: var(--focus-outline); }
+    .cpf-goal-slider input[type="range"] { width: 100%; margin: 10px 0 4px; accent-color: var(--accent); cursor: pointer; }
+    .cpf-goal-slider input[type="range"]:focus-visible { outline: var(--focus-outline); }
+    .cpf-slider-markers { position: relative; display: flex; justify-content: space-between; margin: 0 8px; }
+    .cpf-slider-markers button { position: relative; padding: 6px 0 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12.1px; font-weight: 700; cursor: pointer; }
+    .cpf-slider-markers button::before { position: absolute; top: 0; left: 50%; width: 1px; height: 5px; transform: translateX(-50%); background: currentColor; content: ""; }
+    .cpf-slider-markers button:focus-visible { outline: var(--focus-outline); }
+    .cpf-slider-markers #cpfSliderZeroMarker { transform: translateX(-50%); }
+    .cpf-slider-markers #cpfSliderBrsMarker, .cpf-slider-markers #cpfSliderFrsMarker { position: absolute; transform: translateX(-50%); }
+    .cpf-slider-markers #cpfSliderErsMarker { transform: translateX(50%); }
+    .cpf-goal-slider p { margin: 7px 0 0; color: var(--muted); font-size: 12.1px; line-height: 1.4; }
+    .cpf-manual-goal { margin: 8px 0; }
+    .cpf-manual-goal label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 12.1px; font-weight: 700; }
+    .cpf-manual-goal-entry { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cpf-manual-goal-entry input { width: 220px; max-width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+    .cpf-manual-goal-entry input:focus { border-color: var(--focus-border); outline: var(--focus-outline); }
     .cpf-tier-select { display: grid; flex: 0 0 190px; gap: 5px; color: var(--muted); font-size: 12.1px; font-weight: 700; }
     .cpf-tier-select select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 14.3px; }
     .cpf-tier-select select:focus { border-color: var(--focus-border); outline: var(--focus-outline); }
     .cpf-payouts { padding: 15px 17px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--page-bg); }
+    .cpf-payouts-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .cpf-payouts-heading h3 { margin: 0; font-size: 15.4px; font-weight: 730; }
     .cpf-payouts-heading p { margin: 4px 0 12px; color: var(--muted); font-size: 13.2px; }
     .cpf-payout-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .cpf-payout-card { display: flex; min-width: 0; flex-direction: column; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
     .cpf-payout-tier { color: var(--muted); font-size: 13.2px; font-weight: 680; }
-    .cpf-payout-value { margin-top: 7px; color: var(--accent-strong); font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .cpf-payout-value { width: 100%; min-width: 0; margin-top: 7px; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--accent-strong); font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .cpf-payout-value:focus { border-color: var(--focus-border); outline: var(--focus-outline); }
+    .cpf-payout-value::placeholder { color: var(--muted); }
     .cpf-payout-detail { margin-top: 5px; color: var(--muted); font-size: 12.1px; line-height: 1.45; }
     .cpf-payout-breakeven { margin-top: auto; padding-top: 7px; border-top: 1px solid var(--line-soft); color: var(--ink); font-size: 12.1px; font-weight: 680; }
     .cpf-payout-sum { margin: 0 0 10px; color: var(--muted); font-size: 13.2px; }
@@ -231,7 +258,9 @@
       .section-actions .button { white-space: nowrap; }
       .targets-summary { grid-template-columns: 1fr 1fr; }
       .cpf-payout-grid { grid-template-columns: 1fr; }
+      .cpf-payouts-heading { align-items: stretch; flex-direction: column; }
       .cpf-goal-controls { align-items: stretch; flex-direction: column; }
+      .cpf-goal-slider { flex-basis: auto; min-width: 0; }
       .cpf-tier-select { flex-basis: auto; }
       th, td { padding-right: 9px; padding-left: 9px; }
       .account-input, .category-input, .goal-input { padding-right: 5px; padding-left: 5px; }

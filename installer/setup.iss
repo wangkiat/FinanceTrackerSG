@@ -11,7 +11,7 @@
 [Setup]
 AppId={{2BCE6F35-99EF-4EC3-BD90-D8E90A6A107B}
 AppName=Finance Tracker SG
-AppVersion=1.0.1
+AppVersion=1.1.0
 AppPublisher=Finance Tracker SG
 DefaultDirName={localappdata}\Programs\FinanceTrackerSG
 DefaultGroupName=Finance Tracker SG

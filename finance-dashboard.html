@@ -17,16 +17,19 @@
     <div class="welcome-card">
       <div class="brand welcome-brand">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h17M5 13v5M20 13v5"/><circle cx="8" cy="10" r="2"/><path d="m10 10.5 4.5 1.2 2.3-2m-2.3 2 2.2 2.3h2.1M11 11l-1 3"/><path d="M4 5h3L4 8h3" stroke-width="1.3"/></svg>
+          <img src="/styles/brand-icon.png" alt="">
         </span>
         <span>Finance Tracker<span style="color:var(--accent)">.</span></span>
       </div>
       <div class="eyebrow">A private space for your finances</div>
       <h1 id="welcomeTitle">Make this tracker yours.</h1>
       <p class="page-intro">Choose a few preferences to get started. Your dashboard and financial data stay on this computer.</p>
-      <form class="preferences-form" id="setupForm">
+      <form class="preferences-form" id="setupForm" novalidate>
         <label class="settings-field">Your name <span class="muted-small">Optional</span>
           <input id="setupName" type="text" maxlength="60" autocomplete="name" placeholder="How should we greet you?">
+        </label>
+        <label class="settings-field" id="setupBirthYearField">Year of birth <span class="muted-small">Optional · used for your CPF goal</span>
+          <input id="setupBirthYear" type="number" inputmode="numeric" min="1900" step="1" placeholder="e.g. 1990">
         </label>
         <label class="settings-field">Currency
           <select id="setupCurrency"></select>
@@ -53,7 +56,7 @@
     <aside class="sidebar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h17M5 13v5M20 13v5"/><circle cx="8" cy="10" r="2"/><path d="m10 10.5 4.5 1.2 2.3-2m-2.3 2 2.2 2.3h2.1M11 11l-1 3"/><path d="M4 5h3L4 8h3" stroke-width="1.3"/></svg>
+          <img src="/styles/brand-icon.png" alt="">
         </span>
         <span>Finance Tracker<span style="color:var(--accent)">.</span></span>
       </div>
@@ -174,7 +177,6 @@
                 <tbody id="cpfRows"></tbody>
               </table>
             </div>
-            <div class="cpf-intro">Rates shown are CPF base/floor rates; extra interest may increase the amount credited.</div>
             <div class="cpf-total"><span>Total CPF savings</span><span id="cpfFootTotal">$0.00</span></div>
           </article>
         </section>
@@ -187,43 +189,75 @@
             </div>
           </div>
           <article class="section-card cpf-goals-card">
+            <p class="cpf-birth-help"><span id="cpfBirthHelp" aria-live="polite">Set your birth year in Settings to calculate the retirement sum for the year you turn 55.</span> <a href="#settings">Edit in Settings</a></p>
+            <div id="cpfGoalDetails" hidden>
             <div class="cpf-goal-controls">
               <div>
-                <div class="eyebrow" id="cpfBenchmarkYear">2049 projection</div>
+                <div class="eyebrow" id="cpfBenchmarkYear">Retirement sum projection</div>
                 <p class="section-subtitle" id="cpfProjectionMethod">Projected from the 2027 BRS using the historical average growth rate.</p>
               </div>
-              <label class="cpf-tier-select" for="cpfGoalTier">Retirement sum
-                <select id="cpfGoalTier">
-                  <option value="BRS">Basic (BRS)</option>
-                  <option value="FRS">Full (FRS)</option>
-                  <option value="ERS">Enhanced (ERS)</option>
-                </select>
-              </label>
+              <div class="cpf-goal-slider">
+                <div class="cpf-goal-heading">
+                  <span>Retirement goal</span>
+                  <button type="button" class="cpf-goal-value" id="cpfGoalSliderValue" title="Edit the retirement goal"></button>
+                </div>
+                <form class="cpf-manual-goal" id="cpfManualGoalForm" hidden>
+                  <label for="cpfManualGoal">Exact retirement goal</label>
+                  <div class="cpf-manual-goal-entry">
+                    <input id="cpfManualGoal" type="text" inputmode="decimal" autocomplete="off">
+                    <button class="button" type="submit" id="cpfManualGoalSave">Save</button>
+                    <button class="button" type="button" id="cpfManualGoalCancel">Cancel</button>
+                  </div>
+                </form>
+                <div id="cpfGoalSliderControls">
+                <input id="cpfGoalSlider" type="range" min="0" max="40000" step="10" aria-label="Retirement goal slider">
+                <div class="cpf-slider-markers">
+                  <button type="button" id="cpfSliderZeroMarker" data-cpf-marker="ZERO" aria-label="Set goal to zero">0</button>
+                  <button type="button" id="cpfSliderBrsMarker" data-cpf-marker="BRS">BRS</button>
+                  <button type="button" id="cpfSliderFrsMarker" data-cpf-marker="FRS">FRS</button>
+                  <button type="button" id="cpfSliderErsMarker" data-cpf-marker="ERS">ERS</button>
+                </div>
+                </div>
+              </div>
             </div>
-            <div class="cpf-payouts">
+            <div id="cpfGoalResults">
+            <div class="cpf-payouts" id="cpfPayouts">
               <div class="cpf-payouts-heading">
                 <div>
                   <h3>Estimated monthly CPF LIFE income</h3>
                   <p id="cpfPayoutYear">At age 65</p>
                 </div>
+                <label class="cpf-tier-select" for="cpfPayoutAge">Payout start age
+                  <select id="cpfPayoutAge">
+                    <option value="65">65</option>
+                    <option value="66">66</option>
+                    <option value="67">67</option>
+                    <option value="68">68</option>
+                    <option value="69">69</option>
+                    <option value="70">70</option>
+                  </select>
+                </label>
               </div>
-              <p class="cpf-payout-sum">Based on <strong id="cpfPayoutSum">$0.00</strong> projected at 55</p>
+              <p class="cpf-payout-sum">Based on <strong id="cpfPayoutSum">$0.00</strong> selected for age 55</p>
+              <p class="cpf-payout-sum" id="cpfPayoutNoGoal" hidden>Choose a goal above zero to see an illustration.</p>
+              <p class="cpf-payout-sum">CPF LIFE eligibility depends on your actual retirement savings and circumstances.</p>
+              <p class="cpf-payout-sum" id="cpfDeferralAssumption" hidden>Deferral illustration assumes the maximum 7% increase per year; actual increases may be lower.</p>
               <div class="cpf-payout-grid">
                 <article class="cpf-payout-card">
                   <div class="cpf-payout-tier">Basic Plan</div>
-                  <div class="cpf-payout-value" id="cpfPayoutBASIC">$0</div>
+                  <input class="cpf-payout-value" id="cpfPayoutBASIC" data-cpf-payout="BASIC" type="text" inputmode="decimal" autocomplete="off" aria-label="Estimated monthly Basic payout" placeholder="—">
                   <div class="cpf-payout-detail" id="cpfPayoutDescriptionBASIC"></div>
                   <div class="cpf-payout-breakeven" id="cpfPayoutBreakEvenBASIC"></div>
                 </article>
                 <article class="cpf-payout-card">
                   <div class="cpf-payout-tier">Standard Plan</div>
-                  <div class="cpf-payout-value" id="cpfPayoutSTANDARD">$0</div>
+                  <input class="cpf-payout-value" id="cpfPayoutSTANDARD" data-cpf-payout="STANDARD" type="text" inputmode="decimal" autocomplete="off" aria-label="Estimated monthly Standard payout" placeholder="—">
                   <div class="cpf-payout-detail" id="cpfPayoutDescriptionSTANDARD"></div>
                   <div class="cpf-payout-breakeven" id="cpfPayoutBreakEvenSTANDARD"></div>
                 </article>
                 <article class="cpf-payout-card">
                   <div class="cpf-payout-tier">Escalating Plan</div>
-                  <div class="cpf-payout-value" id="cpfPayoutESCALATING">$0</div>
+                  <input class="cpf-payout-value" id="cpfPayoutESCALATING" data-cpf-payout="ESCALATING" type="text" inputmode="decimal" autocomplete="off" aria-label="Estimated starting monthly Escalating payout" placeholder="—">
                   <div class="cpf-payout-detail" id="cpfPayoutDescriptionESCALATING"></div>
                   <div class="cpf-payout-breakeven" id="cpfPayoutBreakEvenESCALATING"></div>
                 </article>
@@ -241,7 +275,10 @@
               <div class="progress-meta"><span id="cpfGoalProgressLabel">CPF savings toward projected retirement sum</span><span id="cpfGoalProgressPercent">0%</span></div>
               <div class="progress-track" role="progressbar" id="cpfGoalProgressBar" aria-label="CPF progress toward selected retirement sum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="cpfGoalProgressFill"></div></div>
             </div>
-            <p class="targets-note">Counts OA + SA + RA; MediSave is excluded. Assumes FRS remains 2× and ERS 4× BRS. CPF has not published 2049 sums, and this does not project your CPF balance growth.</p>
+            <p class="targets-note" id="cpfGoalComparisonNote">Counts OA + SA + RA; MediSave is excluded. Your CPF balance growth is not projected.</p>
+            <p class="targets-note" id="cpfProjectionNote">Assumes FRS remains 2× and ERS 4× BRS. Future sums are illustrative and may differ from CPF Board announcements.</p>
+            </div>
+            </div>
           </article>
         </section>
 
@@ -285,9 +322,12 @@
             </div>
           </div>
           <article class="section-card settings-card">
-            <form class="preferences-form settings-form" id="settingsForm">
+            <form class="preferences-form settings-form" id="settingsForm" novalidate>
               <label class="settings-field">Your name <span class="muted-small">Optional</span>
                 <input id="settingsName" type="text" maxlength="60" autocomplete="name" placeholder="How should we greet you?">
+              </label>
+              <label class="settings-field" id="settingsBirthYearField">Year of birth <span class="muted-small">Optional · used for your CPF goal</span>
+                <input id="settingsBirthYear" type="number" inputmode="numeric" min="1900" step="1" placeholder="e.g. 1990">
               </label>
               <label class="settings-field">Currency
                 <select id="settingsCurrency"></select>
@@ -361,9 +401,9 @@
         { id: "ra", label: "Retirement Account (RA)" }
       ];
       let currencyFormatter = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      let wholeCurrencyFormatter = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0 });
       const CPF_PAYOUT_AGE_GAP = 10;
       const CPF_RA_ASSUMED_INTEREST_RATE = 0.04;
+      const CPF_DEFERRAL_ANNUAL_INCREASE = 0.07;
       const CPF_LIFE_PLANS = Object.freeze({
         BASIC: { name: "Basic", annualPayoutRate: 0.05, description: "Illustration assumes level payouts; actual Basic payouts vary as RA savings are drawn down." },
         STANDARD: { name: "Standard", annualPayoutRate: 0.065, description: "Illustration assumes level monthly payouts." },
@@ -374,6 +414,7 @@
       let toastTimer;
       let ready = false;
       let pendingSave = Promise.resolve(true);
+      let cpfManualGoalRevision = 0;
 
       function setupSectionNavigation() {
         const links = Array.from(document.querySelectorAll(".nav a[href^='#']"));
@@ -516,6 +557,10 @@
         return Number.isFinite(parsed) ? parsed : null;
       }
 
+      function safelyRepresentableAmount(value) {
+        return Number.isFinite(value) && value >= 0 && Number.isSafeInteger(Math.round(value * 100));
+      }
+
       function isDateString(value) {
         const match = typeof value === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
         if (!match) return false;
@@ -571,22 +616,51 @@
               ...(importedCpfGoals.projection || {})
             }
           };
+          if (value.cpfGoals && !Object.prototype.hasOwnProperty.call(value.cpfGoals, "birthYear")) {
+            cpfGoals.birthYear = null;
+          }
+          if (value.cpfGoals && !Object.prototype.hasOwnProperty.call(value.cpfGoals, "payoutAge")) {
+            cpfGoals.payoutAge = 65;
+          }
           const projection = cpfGoals.projection;
-          if (!Number.isInteger(cpfGoals.targetYear)
+          if (value.cpfGoals && !Object.prototype.hasOwnProperty.call(value.cpfGoals, "goalBasisPoints")) {
+            delete cpfGoals.goalBasisPoints;
+          }
+          if (value.cpfGoals && !Object.prototype.hasOwnProperty.call(value.cpfGoals, "manualGoalAmount")) {
+            cpfGoals.manualGoalAmount = null;
+          }
+          if ((cpfGoals.birthYear != null && (!Number.isInteger(cpfGoals.birthYear)
+                || cpfGoals.birthYear < 1900 || cpfGoals.birthYear > new Date().getFullYear()))
+            || (cpfGoals.birthYear != null && cpfGoals.targetYear !== cpfGoals.birthYear + 55)
+            || (cpfGoals.birthYear == null && cpfGoals.targetYear !== null && !Number.isInteger(cpfGoals.targetYear))
+            || (cpfGoals.payoutAge !== undefined && (!Number.isInteger(cpfGoals.payoutAge)
+              || cpfGoals.payoutAge < 65 || cpfGoals.payoutAge > 70))
             || !["BRS", "FRS", "ERS"].includes(cpfGoals.selectedTier)
-            || !projection || !Number.isInteger(projection.baseYear) || projection.baseYear >= cpfGoals.targetYear
+            || !projection || !Number.isInteger(projection.baseYear)
             || !Number.isFinite(projection.baseBRS) || projection.baseBRS <= 0
             || !Number.isFinite(projection.annualGrowthRate) || projection.annualGrowthRate <= -1
             || !Number.isInteger(projection.rateStartYear) || !Number.isInteger(projection.rateEndYear)
             || projection.rateEndYear <= projection.rateStartYear
             || !Number.isInteger(projection.frsMultiplier) || projection.frsMultiplier <= 0
             || !Number.isInteger(projection.ersMultiplier) || projection.ersMultiplier <= 0
-            || !Number.isFinite(projection.baseBRS * Math.pow(1 + projection.annualGrowthRate, cpfGoals.targetYear - projection.baseYear))) {
+            || (cpfGoals.goalBasisPoints !== undefined && (!Number.isInteger(cpfGoals.goalBasisPoints)
+              || cpfGoals.goalBasisPoints < 0 || cpfGoals.goalBasisPoints > projection.ersMultiplier * 10000
+              || cpfGoals.goalBasisPoints % 10 !== 0))
+            || (cpfGoals.manualGoalAmount != null && (typeof cpfGoals.manualGoalAmount !== "number"
+              || !safelyRepresentableAmount(cpfGoals.manualGoalAmount)))
+            || (cpfGoals.targetYear !== null && cpfGoals.targetYear >= projection.baseYear
+              && !Number.isFinite(projection.baseBRS * Math.pow(1 + projection.annualGrowthRate, cpfGoals.targetYear - projection.baseYear)))) {
             throw new Error("CPF retirement projection settings are missing or invalid.");
           }
           cpfGoals = {
             selectedTier: cpfGoals.selectedTier,
+            birthYear: cpfGoals.birthYear ?? null,
             targetYear: cpfGoals.targetYear,
+            payoutAge: cpfGoals.payoutAge ?? 65,
+            goalBasisPoints: cpfGoals.goalBasisPoints ?? (
+              { BRS: 1, FRS: projection.frsMultiplier, ERS: projection.ersMultiplier }[cpfGoals.selectedTier] * 10000
+            ),
+            manualGoalAmount: cpfGoals.manualGoalAmount ?? null,
             projection: {
               baseYear: projection.baseYear,
               baseBRS: projection.baseBRS,
@@ -719,19 +793,22 @@
           ? (navigator.language || "en-US")
           : state.settings.locale;
         currencyFormatter = new Intl.NumberFormat(locale, { style: "currency", currency: currencyCode });
-        wholeCurrencyFormatter = new Intl.NumberFormat(locale, {
-          style: "currency",
-          currency: currencyCode,
-          maximumFractionDigits: 0
-        });
       }
 
       function renderSettings() {
         const { displayName, currency, locale, cpfEnabled } = state.settings;
+        const birthInput = $("#settingsBirthYear");
+        const setupBirthInput = $("#setupBirthYear");
+        birthInput.max = String(new Date().getFullYear());
+        setupBirthInput.max = birthInput.max;
+        $("#settingsBirthYearField").hidden = !state.cpfGoals;
+        $("#setupBirthYearField").hidden = !state.cpfGoals;
         const editingPreferences = $("#settingsForm").contains(document.activeElement)
           || $("#setupForm").contains(document.activeElement);
         if (!editingPreferences) {
           $("#settingsName").value = displayName;
+          birthInput.value = state.cpfGoals?.birthYear == null ? "" : String(state.cpfGoals.birthYear);
+          setupBirthInput.value = birthInput.value;
           $("#settingsCurrency").value = currency;
           $("#settingsLocale").value = locale;
           $("#settingsCpf").checked = cpfEnabled;
@@ -769,6 +846,23 @@
 
       async function savePreferences(formPrefix) {
         const previous = { ...state.settings };
+        const previousGoals = state.cpfGoals && { ...state.cpfGoals };
+        if (state.cpfGoals) {
+          const input = $(`#${formPrefix}BirthYear`);
+          const rawYear = input.value.trim();
+          const year = Number(rawYear);
+          const currentYear = new Date().getFullYear();
+          if (input.validity.badInput || (rawYear && (!/^\d{4}$/.test(rawYear)
+            || !Number.isInteger(year) || year < 1900 || year > currentYear))) {
+            showToast(`Enter a birth year between 1900 and ${currentYear}, or leave it blank.`, true);
+            input.focus();
+            return false;
+          }
+          if (rawYear || state.cpfGoals.birthYear != null) {
+            state.cpfGoals.birthYear = rawYear ? year : null;
+            state.cpfGoals.targetYear = rawYear ? year + 55 : null;
+          }
+        }
         state.settings = {
           setupComplete: true,
           displayName: $(`#${formPrefix}Name`).value.trim().slice(0, 60),
@@ -781,6 +875,7 @@
           render();
         } catch (error) {
           state.settings = previous;
+          state.cpfGoals = previousGoals;
           updateCurrencyFormatters();
           render();
           showToast(`Could not apply these settings: ${error.message}`, true);
@@ -788,6 +883,7 @@
         }
         if (!await persist()) {
           state.settings = previous;
+          state.cpfGoals = previousGoals;
           updateCurrencyFormatters();
           render();
           return false;
@@ -882,6 +978,7 @@
       });
 
       function persist() {
+        cpfManualGoalRevision++;
         const serialized = JSON.stringify(state);
         $("#saveState").textContent = "Saving to local file…";
         const save = pendingSave.catch(() => false).then(async () => {
@@ -967,60 +1064,139 @@
         $("#cpfFootTotal").textContent = money(total);
       }
 
-      function renderCpfGoals() {
+      function renderCpfGoals(previewBasisPoints) {
         if (!state.cpfGoals) return;
-        const { targetYear, selectedTier, projection } = state.cpfGoals;
-        const growthYears = targetYear - projection.baseYear;
-        const projectedBrs = projection.baseBRS * Math.pow(1 + projection.annualGrowthRate, growthYears);
-        const benchmarks = {
-          BRS: Math.round(projectedBrs),
-          FRS: Math.round(projectedBrs * projection.frsMultiplier),
-          ERS: Math.round(projectedBrs * projection.ersMultiplier)
-        };
-        const target = benchmarks[selectedTier];
-        renderCpfPayouts(benchmarks[selectedTier], selectedTier, targetYear);
+        const { birthYear, targetYear, goalBasisPoints, manualGoalAmount, projection } = state.cpfGoals;
+        const hasBirthYear = birthYear != null;
+        const supportedYear = hasBirthYear && targetYear >= projection.baseYear;
+        const hasManualGoal = manualGoalAmount != null && previewBasisPoints === undefined;
+        $("#cpfGoalDetails").hidden = !hasBirthYear;
+        $("#cpfGoalSliderControls").hidden = !supportedYear;
+        $("#cpfGoalResults").hidden = !supportedYear && !hasManualGoal;
+        $("#cpfBirthHelp").textContent = !hasBirthYear
+          ? "Set your birth year in Settings to calculate the retirement sum for the year you turn 55."
+          : !supportedYear
+            ? `Your age-55 year is ${targetYear}. Earlier retirement sums aren't available here; enter a goal for age 55 below and check CPF Board for your applicable sum.`
+            : `You turn 55 in ${targetYear}. Your birth year is saved locally.`;
+        if (!hasBirthYear) return;
+        $("#cpfBenchmarkYear").textContent = !supportedYear ? `${targetYear} retirement goal`
+          : targetYear === projection.baseYear ? `${targetYear} retirement sum` : `${targetYear} projection`;
+        $("#cpfProjectionMethod").textContent = !supportedYear
+          ? "Enter a goal for your age-55 year. CPF benchmarks for this year are not calculated here."
+          : targetYear === projection.baseYear
+            ? `Based on the ${projection.baseYear} BRS.`
+            : `From ${projection.baseYear} BRS, compounded at ${(projection.annualGrowthRate * 100).toFixed(2)}% historical CAGR (${projection.rateStartYear}–${projection.rateEndYear}).`;
+        $("#cpfProjectionNote").hidden = !supportedYear;
+        $("#cpfGoalComparisonNote").textContent = `Counts current OA + SA + RA; MediSave is excluded. Your CPF balance growth is not projected.${targetYear < new Date().getFullYear() ? " Current balances may not reflect the amount you had at 55." : ""}`;
+        const manualInput = $("#cpfManualGoal");
+        if (!supportedYear && !hasManualGoal) {
+          $("#cpfGoalSliderValue").textContent = "Set goal";
+          $("#cpfGoalSliderValue").setAttribute("aria-label", "Set retirement goal");
+          if ($("#cpfManualGoalForm").hidden) manualInput.value = "";
+        }
+        if (!supportedYear && !hasManualGoal) return;
+        const projectedBrs = supportedYear
+          ? projection.baseBRS * Math.pow(1 + projection.annualGrowthRate, targetYear - projection.baseYear)
+          : null;
+        const selectedBasisPoints = previewBasisPoints ?? goalBasisPoints;
+        const target = hasManualGoal ? manualGoalAmount : Math.round(projectedBrs * selectedBasisPoints / 10000);
+        const goalLabel = hasManualGoal ? "Manual goal" : selectedBasisPoints === 0 ? "Zero goal"
+          : selectedBasisPoints === 10000 ? "BRS"
+          : selectedBasisPoints === projection.frsMultiplier * 10000 ? "FRS"
+          : selectedBasisPoints === projection.ersMultiplier * 10000 ? "ERS"
+          : "Custom goal";
+        renderCpfPayouts(target, goalLabel, targetYear);
         const eligibleBalance = state.cpf
           .filter((account) => ["oa", "sa", "ra"].includes(account.id))
           .reduce((sum, account) => sum + safeValue(account.value), 0);
         const remaining = target - eligibleBalance;
-        const progress = target > 0 ? eligibleBalance / target * 100 : 0;
+        const hasGoal = target > 0;
+        const progress = hasGoal ? eligibleBalance / target * 100 : 0;
         const cappedProgress = Math.min(100, progress);
 
-        $("#cpfGoalTier").value = selectedTier;
-        $("#cpfBenchmarkYear").textContent = `${targetYear} projection`;
-        $("#cpfProjectionMethod").textContent = `From ${projection.baseYear} BRS, compounded at ${(projection.annualGrowthRate * 100).toFixed(2)}% historical CAGR (${projection.rateStartYear}–${projection.rateEndYear}).`;
-        $("#cpfBenchmarkLabel").textContent = `${selectedTier} projection`;
+        if (supportedYear) {
+          const benchmarks = {
+            BRS: Math.round(projectedBrs),
+            FRS: Math.round(projectedBrs * projection.frsMultiplier),
+            ERS: Math.round(projectedBrs * projection.ersMultiplier)
+          };
+          const slider = $("#cpfGoalSlider");
+          slider.max = String(projection.ersMultiplier * 10000);
+          slider.value = String(hasManualGoal
+            ? Math.min(Number(slider.max), Math.round(target / projectedBrs * 1000) * 10)
+            : selectedBasisPoints);
+          slider.setAttribute("aria-valuetext", hasManualGoal
+            ? `Manual goal ${money(target)}; slider shows the nearest position, capped at ERS`
+            : `${goalLabel}, ${money(target)}`);
+          for (const tier of ["BRS", "FRS", "ERS"]) {
+            const marker = $(`#cpfSlider${tier[0]}${tier.slice(1).toLowerCase()}Marker`);
+            marker.title = `${tier}: ${money(benchmarks[tier])}`;
+            marker.setAttribute("aria-label", `Set goal to ${tier}: ${money(benchmarks[tier])}`);
+          }
+          for (const [tier, multiplier] of [["Brs", 1], ["Frs", projection.frsMultiplier]]) {
+            const marker = $(`#cpfSlider${tier}Marker`);
+            marker.hidden = multiplier >= projection.ersMultiplier;
+            if (!marker.hidden) marker.style.left = `${multiplier / projection.ersMultiplier * 100}%`;
+          }
+        }
+        $("#cpfGoalSliderValue").textContent = `${goalLabel} · ${money(target)}`;
+        $("#cpfGoalSliderValue").setAttribute("aria-label", `Edit retirement goal: ${goalLabel}, ${money(target)}`);
+        if ($("#cpfManualGoalForm").hidden) manualInput.value = String(target);
+        $("#cpfBenchmarkLabel").textContent = ["Manual goal", "Custom goal", "Zero goal"].includes(goalLabel) ? goalLabel : `${goalLabel} projection`;
         $("#cpfBenchmarkValue").textContent = money(target);
         $("#cpfRetirementBalance").textContent = money(eligibleBalance);
-        $("#cpfGapLabel").textContent = remaining >= 0 ? "Remaining to benchmark" : "Above benchmark";
-        $("#cpfGoalGap").textContent = money(Math.abs(remaining));
-        $("#cpfGoalPercent").textContent = `${Math.round(progress)}%`;
-        $("#cpfGoalProgressLabel").textContent = `${money(eligibleBalance)} toward ${money(target)} ${selectedTier} in ${targetYear}`;
-        $("#cpfGoalProgressPercent").textContent = `${Math.round(progress)}%`;
+        $("#cpfGapLabel").textContent = !hasGoal ? "Goal gap" : remaining >= 0 ? "Remaining to benchmark" : "Above benchmark";
+        $("#cpfGoalGap").textContent = hasGoal ? money(Math.abs(remaining)) : "—";
+        $("#cpfGoalPercent").textContent = hasGoal ? `${Math.round(progress)}%` : "—";
+        $("#cpfGoalProgressLabel").textContent = hasGoal
+          ? `${money(eligibleBalance)} toward ${money(target)} ${goalLabel} in ${targetYear}`
+          : "Progress is unavailable for a zero goal.";
+        $("#cpfGoalProgressPercent").textContent = hasGoal ? `${Math.round(progress)}%` : "—";
         $("#cpfGoalProgressFill").className = `progress-fill ${progressColorClass(progress)}`;
         $("#cpfGoalProgressFill").style.width = `${cappedProgress}%`;
         $("#cpfGoalProgressBar").setAttribute("aria-valuenow", String(Math.round(cappedProgress)));
+        if (hasGoal) $("#cpfGoalProgressBar").removeAttribute("aria-valuetext");
+        else $("#cpfGoalProgressBar").setAttribute("aria-valuetext", "Progress unavailable for a zero goal");
       }
 
-      function renderCpfPayouts(retirementSum, selectedTier, targetYear) {
-        const payoutYear = targetYear + CPF_PAYOUT_AGE_GAP;
-        const growthToPayout = Math.pow(1 + CPF_RA_ASSUMED_INTEREST_RATE, CPF_PAYOUT_AGE_GAP);
-        const tierLabel = { BRS: "Basic (BRS)", FRS: "Full (FRS)", ERS: "Enhanced (ERS)" }[selectedTier];
-        $("#cpfPayoutYear").textContent = `At age 65 · around ${payoutYear}`;
+      function cpfMonthlyPayoutPerGoal(plan, payoutAge) {
+        return Math.pow(1 + CPF_RA_ASSUMED_INTEREST_RATE, CPF_PAYOUT_AGE_GAP)
+          * plan.annualPayoutRate * (1 + CPF_DEFERRAL_ANNUAL_INCREASE * (payoutAge - 65)) / 12;
+      }
+
+      function renderCpfPayouts(retirementSum, goalLabel, targetYear) {
+        const payoutAge = state.cpfGoals.payoutAge;
+        const deferredYears = payoutAge - 65;
+        const payoutYear = targetYear + payoutAge - 55;
+        const deferralMultiplier = 1 + CPF_DEFERRAL_ANNUAL_INCREASE * deferredYears;
+        const tierLabel = { BRS: "Basic (BRS)", FRS: "Full (FRS)", ERS: "Enhanced (ERS)", "Custom goal": "custom goal", "Manual goal": "manual goal" }[goalLabel];
+        const hasGoal = retirementSum > 0;
+        $("#cpfPayoutAge").value = String(payoutAge);
+        $("#cpfPayoutYear").textContent = `At age ${payoutAge} · around ${payoutYear}`;
+        $("#cpfDeferralAssumption").hidden = !hasGoal || deferredYears === 0;
+        $("#cpfPayoutNoGoal").hidden = hasGoal;
+        $("#cpfPayoutNote").hidden = !hasGoal;
         $("#cpfPayoutSum").textContent = money(retirementSum);
         Object.entries(CPF_LIFE_PLANS).forEach(([planId, plan]) => {
-          const monthlyPayout = retirementSum * growthToPayout * plan.annualPayoutRate / 12;
-          $(`#cpfPayout${planId}`).textContent = wholeCurrencyFormatter.format(Math.round(monthlyPayout));
+          const effectivePayoutRate = plan.annualPayoutRate * deferralMultiplier;
+          const monthlyPayout = retirementSum * cpfMonthlyPayoutPerGoal(plan, payoutAge);
+          const payoutInput = $(`#cpfPayout${planId}`);
+          if (document.activeElement !== payoutInput) {
+            payoutInput.dataset.value = hasGoal ? (Math.round(monthlyPayout * 100) / 100).toFixed(2) : "";
+            payoutInput.value = hasGoal ? money(monthlyPayout) : "";
+          }
           $(`#cpfPayoutDescription${planId}`).textContent = plan.description;
           const yearsToBreakEven = plan.annualIncreaseRate
-            ? Math.log(1 + plan.annualIncreaseRate / plan.annualPayoutRate) / Math.log(1 + plan.annualIncreaseRate)
-            : 1 / plan.annualPayoutRate;
-          $(`#cpfPayoutBreakEven${planId}`).textContent = `Approx. break-even: age ${Math.round(65 + yearsToBreakEven)}`;
+            ? Math.log(1 + plan.annualIncreaseRate / effectivePayoutRate) / Math.log(1 + plan.annualIncreaseRate)
+            : 1 / effectivePayoutRate;
+          const breakEven = $(`#cpfPayoutBreakEven${planId}`);
+          breakEven.hidden = !hasGoal;
+          breakEven.textContent = hasGoal ? `Approx. break-even: age ${Math.round(payoutAge + yearsToBreakEven)}` : "";
         });
         const payoutAssumptions = Object.entries(CPF_LIFE_PLANS)
           .map(([, plan]) => `${plan.name} ${(plan.annualPayoutRate * 100).toFixed(1)}%${plan.annualIncreaseRate ? ` + ${(plan.annualIncreaseRate * 100).toFixed(0)}% yearly` : ""}`)
           .join(", ");
-        $("#cpfPayoutNote").textContent = `CPF LIFE is longevity insurance, not an investment; these ages are payout comparisons, not profit guarantees. Break-even compares cumulative payouts with the estimated age-65 premium and ignores inflation and investment returns. Illustrative only—not CPF Board quotes. Assumes the selected ${tierLabel} sum at 55 grows at 4% yearly to 65, with payout assumptions of ${payoutAssumptions}.`;
+        $("#cpfPayoutNote").textContent = `CPF LIFE is longevity insurance, not an investment; these ages are payout comparisons, not profit guarantees. Break-even compares cumulative payouts with the estimated age-65 premium and ignores inflation and investment returns. Illustrative only—not CPF Board quotes. Assumes the selected ${tierLabel} sum is in your RA at 55, with no additional deposits or withdrawals before payouts start. It grows at 4% yearly to 65, with payout assumptions of ${payoutAssumptions}. For deferral, assumes a simple 7% increase per year from age 65, the maximum cited by CPF Board; actual increases depend on circumstances and may be lower.`;
       }
 
       function renderTargets(total) {
@@ -1145,13 +1321,156 @@
         if (parsed !== null) input.value = money(parsed);
       });
 
+      function setCpfGoalControlsDisabled(disabled) {
+        $("#cpfGoalSlider").disabled = disabled;
+        $("#cpfGoalSliderValue").disabled = disabled;
+        $("#cpfManualGoal").disabled = disabled;
+        $("#cpfManualGoalSave").disabled = disabled;
+        $("#cpfManualGoalCancel").disabled = disabled;
+        $("#cpfPayoutAge").disabled = disabled;
+        document.querySelectorAll("[data-cpf-marker]").forEach((marker) => { marker.disabled = disabled; });
+        document.querySelectorAll("[data-cpf-payout]")
+          .forEach((control) => { control.disabled = disabled; });
+      }
+
+      function closeCpfManualGoal() {
+        $("#cpfManualGoalForm").hidden = true;
+        $("#cpfGoalSliderValue").hidden = false;
+        $("#cpfManualGoal").removeAttribute("aria-invalid");
+      }
+
+      $("#cpfGoalSliderValue").addEventListener("click", () => {
+        if (!ready) return;
+        $("#cpfGoalSliderValue").hidden = true;
+        $("#cpfManualGoalForm").hidden = false;
+        $("#cpfManualGoal").focus();
+        $("#cpfManualGoal").select();
+      });
+
+      $("#cpfManualGoalCancel").addEventListener("click", () => {
+        closeCpfManualGoal();
+        renderCpfGoals();
+        $("#cpfGoalSliderValue").focus();
+      });
+
+      $("#cpfManualGoal").addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          $("#cpfManualGoalCancel").click();
+        }
+      });
+
+      $("#cpfManualGoalForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!ready || !state.cpfGoals) return;
+        const input = $("#cpfManualGoal");
+        const amount = input.value.trim() ? parseMoneyInput(input.value) : null;
+        if (amount === null || !safelyRepresentableAmount(amount)) {
+          input.setAttribute("aria-invalid", "true");
+          showToast("Enter a non-negative amount that can be represented accurately, with up to two decimal places.", true);
+          input.focus();
+          return;
+        }
+        input.removeAttribute("aria-invalid");
+        const previous = state.cpfGoals.manualGoalAmount;
+        state.cpfGoals.manualGoalAmount = amount;
+        setCpfGoalControlsDisabled(true);
+        const saved = await persist();
+        if (!saved) state.cpfGoals.manualGoalAmount = previous;
+        setCpfGoalControlsDisabled(false);
+        if (saved) closeCpfManualGoal();
+        renderCpfGoals();
+        if (saved) $("#cpfGoalSliderValue").focus();
+      });
+
+      document.querySelectorAll("[data-cpf-payout]").forEach((input) => {
+        const planId = input.dataset.cpfPayout;
+        input.addEventListener("focus", () => {
+          input.dataset.editStart = input.dataset.value || "";
+          input.value = input.dataset.editStart;
+          input.select();
+        });
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === "Escape") {
+            event.preventDefault();
+            if (event.key === "Escape") input.value = input.dataset.editStart;
+            input.blur();
+          }
+        });
+        input.addEventListener("blur", async () => {
+          if (!ready || !state.cpfGoals) return;
+          const payout = input.value.trim() ? parseMoneyInput(input.value) : null;
+          if (input.value.trim() === input.dataset.editStart
+            || (payout !== null && input.dataset.editStart !== "" && payout === Number(input.dataset.editStart))) {
+            renderCpfGoals();
+            return;
+          }
+          const rate = cpfMonthlyPayoutPerGoal(CPF_LIFE_PLANS[planId], state.cpfGoals.payoutAge);
+          const goal = payout === null ? null : Math.round(payout / rate * 100) / 100;
+          if (payout === null || !safelyRepresentableAmount(payout) || !safelyRepresentableAmount(goal)) {
+            showToast("Enter a non-negative monthly payout that can be calculated accurately, with up to two decimal places.", true);
+            renderCpfGoals();
+            return;
+          }
+          const goals = state.cpfGoals;
+          const previous = goals.manualGoalAmount;
+          goals.manualGoalAmount = goal;
+          renderCpfGoals();
+          const saving = persist();
+          const revision = cpfManualGoalRevision;
+          if (!await saving && state.cpfGoals === goals && cpfManualGoalRevision === revision) {
+            goals.manualGoalAmount = previous;
+          }
+          renderCpfGoals();
+        });
+      });
+
+      $("#cpfGoalSlider").addEventListener("input", (event) => {
+        if (ready && state.cpfGoals) {
+          closeCpfManualGoal();
+          renderCpfGoals(Number(event.currentTarget.value));
+        }
+      });
+
+      document.querySelectorAll("[data-cpf-marker]").forEach((marker) => {
+        marker.addEventListener("click", () => {
+          const slider = $("#cpfGoalSlider");
+          if (!ready || !state.cpfGoals || slider.disabled) return;
+          const { frsMultiplier, ersMultiplier } = state.cpfGoals.projection;
+          slider.value = String({ ZERO: 0, BRS: 1, FRS: frsMultiplier, ERS: ersMultiplier }[marker.dataset.cpfMarker] * 10000);
+          slider.dispatchEvent(new Event("input", { bubbles: true }));
+          slider.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+      });
+
       document.addEventListener("change", async (event) => {
         if (!ready) return;
         const input = event.target;
-        if (input instanceof HTMLSelectElement && input.id === "cpfGoalTier") {
-          const previous = state.cpfGoals.selectedTier;
-          state.cpfGoals.selectedTier = input.value;
-          if (!await persist()) state.cpfGoals.selectedTier = previous;
+        if (input instanceof HTMLInputElement && input.id === "cpfGoalSlider" && state.cpfGoals) {
+          const previousGoal = state.cpfGoals.goalBasisPoints;
+          const previousTier = state.cpfGoals.selectedTier;
+          const previousManualGoal = state.cpfGoals.manualGoalAmount;
+          const selected = Number(input.value);
+          const { frsMultiplier, ersMultiplier } = state.cpfGoals.projection;
+          state.cpfGoals.goalBasisPoints = selected;
+          state.cpfGoals.manualGoalAmount = null;
+          state.cpfGoals.selectedTier = [
+            ["BRS", 10000], ["FRS", frsMultiplier * 10000], ["ERS", ersMultiplier * 10000]
+          ].reduce((closest, candidate) => Math.abs(candidate[1] - selected) < Math.abs(closest[1] - selected) ? candidate : closest)[0];
+          setCpfGoalControlsDisabled(true);
+          if (!await persist()) {
+            state.cpfGoals.goalBasisPoints = previousGoal;
+            state.cpfGoals.selectedTier = previousTier;
+            state.cpfGoals.manualGoalAmount = previousManualGoal;
+          }
+          setCpfGoalControlsDisabled(false);
+          render();
+          return;
+        }
+        if (input instanceof HTMLSelectElement && input.id === "cpfPayoutAge") {
+          const previous = state.cpfGoals.payoutAge;
+          state.cpfGoals.payoutAge = Number(input.value);
+          if (!await persist()) state.cpfGoals.payoutAge = previous;
           render();
           return;
         }
@@ -1255,6 +1574,8 @@
           const previous = state;
           state = imported;
           if (await persist()) {
+            $("#settingsBirthYear").value = state.cpfGoals?.birthYear == null ? "" : String(state.cpfGoals.birthYear);
+            $("#setupBirthYear").value = $("#settingsBirthYear").value;
             render();
             if (fromWelcome && state.settings.setupComplete) {
               showDashboard();
