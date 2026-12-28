@@ -2,9 +2,27 @@
 
 This repository contains a local-first personal finance dashboard.
 
+## Example dashboard
+
+The screenshots below use fictional names and financial values.
+
+**Portfolio overview**
+
+![Example portfolio overview and allocation](docs/screenshots/overview.png)
+
+**Optional CPF goals**
+
+![Example CPF goals and illustrative CPF LIFE estimates](docs/screenshots/cpf-goals.png)
+
+**Financial targets**
+
+![Example target board and progress](docs/screenshots/targets.png)
+
 ## Install on Windows
 
-Download and run `FinanceTrackerSG-Setup.exe` from a trusted release. The installer includes Node.js and creates a desktop shortcut; there is no need to install Node.js or Git. Open the shortcut and complete the welcome setup.
+Download `FinanceTrackerSG-Setup.exe` from the [latest release](https://github.com/wangkiat/FinanceTrackerSG/releases/latest) and run it. The repository and release are currently private, so you need access to download them. The installer includes Node.js and creates a desktop shortcut; there is no need to install Node.js or Git. Open the shortcut and complete the welcome setup.
+
+To update, download and run the newer installer. There is no automatic update feature.
 
 The installed app stores financial data in `%LOCALAPPDATA%\FinanceTrackerSG\finance-data.json`, separate from the program files. Updating or uninstalling the app does not intentionally delete this data. Back it up with **Export**, especially before uninstalling. To transfer data from an existing checkout, export it there and select **Import a backup** on the welcome screen or **Import** in the dashboard. Closing the browser does not stop the local server; it stops when you sign out or restart Windows. The installer stops its server before an update or uninstall.
 
