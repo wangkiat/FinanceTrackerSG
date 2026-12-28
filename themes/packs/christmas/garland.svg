@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="76" viewBox="0 0 1200 76" fill="none">
+  <path d="M0 13c170 27 310-20 480 7s350 25 510-4 150-15 210-8" stroke="#38764e" stroke-width="4" opacity=".8"/>
+  <g fill="#397a50">
+    <path d="m36 17 20-10-12 17zm24 3 21-4-16 12zm79 5 20-13-11 20zm22 5 21-3-16 11zm94-12 20-12-10 20zm24 3 20-4-15 12zm105 9 20-14-10 21zm24 3 21-4-16 12zm92-16 21-11-11 20zm24 1 21-3-16 11zm94 17 20-14-10 21zm24 2 21-4-16 12zm93-16 21-11-11 20zm24 0 21-3-16 11zm95 5 20-14-10 21zm24-1 21-3-16 11zm89-8 20-12-10 21zm24-2 21-2-16 10zm84 3 20-12-10 21zm23-4 21-2-16 10zm76-3 18-11-8 19z"/>
+  </g>
+  <g fill="#a83e48">
+    <circle cx="110" cy="29" r="4"/><circle cx="298" cy="20" r="4"/><circle cx="495" cy="20" r="4"/>
+    <circle cx="700" cy="33" r="4"/><circle cx="905" cy="22" r="4"/><circle cx="1096" cy="13" r="4"/>
+  </g>
+  <g fill="#d0a547">
+    <circle cx="194" cy="30" r="3"/><circle cx="396" cy="17" r="3"/><circle cx="603" cy="28" r="3"/>
+    <circle cx="804" cy="29" r="3"/><circle cx="1003" cy="19" r="3"/><circle cx="1171" cy="8" r="3"/>
+  </g>
+  <g stroke="#a83e48" stroke-width="2">
+    <path d="M110 29v15m188-24v18m197-18v19m205-6v15m205-26v17m191-26v15"/>
+  </g>
+  <g fill="#c54c54" stroke="#fff9e9" stroke-width="2">
+    <circle cx="110" cy="47" r="5"/><circle cx="298" cy="43" r="5"/><circle cx="495" cy="45" r="5"/>
+    <circle cx="700" cy="49" r="5"/><circle cx="905" cy="44" r="5"/><circle cx="1096" cy="40" r="5"/>
+  </g>
+</svg>

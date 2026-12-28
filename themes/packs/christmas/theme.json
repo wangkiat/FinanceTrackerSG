@@ -1,0 +1,13 @@
+{
+  "id": "christmas",
+  "name": "Christmas",
+  "palette": "christmas",
+  "decorations": {
+    "snowflakes": "snowflakes.svg",
+    "garland": "garland.svg",
+    "holly": "holly.svg",
+    "ornaments": "ornaments.svg",
+    "cardCorner": "card-corner.svg",
+    "runner": "runner.gif"
+  }
+}

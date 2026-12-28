@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="en" data-theme="evergreen">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta id="themeColorMeta" name="theme-color" content="#f5f6f2">
+  <title>Finance Tracker — Personal finance</title>
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/themes/evergreen.css">
+  <link rel="stylesheet" href="/themes/sunrise.css">
+  <link rel="stylesheet" href="/themes/midnight.css">
+  <link rel="stylesheet" href="/themes/christmas.css">
+  <link rel="stylesheet" href="/styles/seasonal-decorations.css">
+</head>
+<body>
+  <section class="welcome-screen" id="welcomeScreen" hidden aria-labelledby="welcomeTitle">
+    <div class="welcome-card">
+      <div class="brand welcome-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h17M5 13v5M20 13v5"/><circle cx="8" cy="10" r="2"/><path d="m10 10.5 4.5 1.2 2.3-2m-2.3 2 2.2 2.3h2.1M11 11l-1 3"/><path d="M4 5h3L4 8h3" stroke-width="1.3"/></svg>
+        </span>
+        <span>Finance Tracker<span style="color:var(--accent)">.</span></span>
+      </div>
+      <div class="eyebrow">A private space for your finances</div>
+      <h1 id="welcomeTitle">Make this tracker yours.</h1>
+      <p class="page-intro">Choose a few preferences to get started. Your dashboard and financial data stay on this computer.</p>
+      <form class="preferences-form" id="setupForm">
+        <label class="settings-field">Your name <span class="muted-small">Optional</span>
+          <input id="setupName" type="text" maxlength="60" autocomplete="name" placeholder="How should we greet you?">
+        </label>
+        <label class="settings-field">Currency
+          <select id="setupCurrency"></select>
+        </label>
+        <label class="settings-field">Number format
+          <select id="setupLocale"></select>
+        </label>
+        <label class="settings-check">
+          <input id="setupCpf" type="checkbox">
+          <span><strong>Track Singapore CPF accounts and targets</strong><small>Show OA, SA, MediSave, and Retirement Account balances with illustrative BRS, FRS, and ERS goals. Leave this off if CPF does not apply to you.</small></span>
+        </label>
+        <button class="button primary setup-submit" type="submit">Create my dashboard</button>
+      </form>
+      <p class="welcome-privacy">No account, cloud sync, or third-party service is required. You can change these preferences later in Settings.</p>
+    </div>
+  </section>
+
+  <div class="app" id="appShell" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h17M5 13v5M20 13v5"/><circle cx="8" cy="10" r="2"/><path d="m10 10.5 4.5 1.2 2.3-2m-2.3 2 2.2 2.3h2.1M11 11l-1 3"/><path d="M4 5h3L4 8h3" stroke-width="1.3"/></svg>
+        </span>
+        <span>Finance Tracker<span style="color:var(--accent)">.</span></span>
+      </div>
+      <div class="workspace-label">Your overview</div>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="active" href="#overview" aria-current="location"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</a>
+        <a href="#portfolio"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16"/><path d="m7 15 4-4 3 2 5-6"/></svg>Portfolio</a>
+        <a id="cpfNavLink" href="#cpf"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5c0 4.6 3.2 8.2 7.5 10 4.3-1.8 7.5-5.4 7.5-10V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>CPF accounts</a>
+        <a id="cpfGoalsNavLink" href="#cpf-goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="m12 12 7-7m0 0h-4m4 0v4"/></svg>CPF goals</a>
+        <a href="#targets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="m12 12 7-7m0 0h-4m4 0v4"/></svg>My targets</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-card">
+          <div class="privacy-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Just for you
+          </div>
+          <p>Your data is saved in a local file on this computer. No account or cloud sync is used.</p>
+        </div>
+        <nav class="nav settings-nav" aria-label="Settings">
+          <a href="#settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2 2.1-2 2-2.2-1.2a8 8 0 0 1-1.5.6L14.5 21h-3l-.5-2.4a8 8 0 0 1-1.5-.6l-2.2 1.2-2-2 1.2-2.1a8 8 0 0 1-.6-1.5L3.5 13v-3l2.4-.5a8 8 0 0 1 .6-1.5L5.3 5.8l2-2 2.2 1.2a8 8 0 0 1 1.5-.6L11.5 2h3l.5 2.4a8 8 0 0 1 1.5.6l2.2-1.2 2 2-1.2 2.2a8 8 0 0 1 .6 1.5l2.4.5v3l-2.4.5a8 8 0 0 1-.7 1.5Z"/></svg>Settings</a>
+        </nav>
+      </div>
+    </aside>
+
+    <main>
+      <div class="main-inner startup-error" id="startupError" role="alert" hidden>
+        Could not load the local finance data file. Start the dashboard with <strong>start-finance-tracker.bat</strong>.
+      </div>
+      <div class="main-inner">
+        <div class="topbar">
+          <div class="crumb">Finance Tracker&nbsp; / &nbsp;Overview</div>
+          <div class="top-actions">
+            <span class="save-state" id="saveState" aria-live="polite">Loading local data file…</span>
+            <button type="button" class="button" id="importButton" title="Restore a JSON backup">
+              <svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+              Import
+            </button>
+            <button type="button" class="button" id="exportButton" title="Download a backup of your data">
+              <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg>
+              Export
+            </button>
+            <input id="importFile" class="file-input" type="file" accept="application/json,.json" aria-label="Choose a finance tracker backup">
+          </div>
+        </div>
+
+        <section id="overview" aria-labelledby="pageTitle">
+          <div class="eyebrow">Your finances, at a glance</div>
+          <h1 id="pageTitle">A clearer view of your money.</h1>
+          <p class="page-intro">Track your accounts, savings, and milestones in one private dashboard.</p>
+          <label class="snapshot">Snapshot date <input id="snapshotDate" type="date" aria-label="Snapshot date"></label>
+        </section>
+
+        <section class="summary-grid" id="summaryGrid" aria-label="Financial summary">
+          <article class="summary-card featured">
+            <div class="summary-label">Portfolio total <span id="portfolioExclusion" style="font-weight:450">· excluding CPF</span></div>
+            <div class="summary-value" id="portfolioTotal">$0.00</div>
+            <div class="summary-note" id="portfolioNote">Across your cash, investments and other assets</div>
+          </article>
+          <article class="summary-card" id="cpfSummaryCard">
+            <div class="summary-label">CPF savings</div>
+            <div class="summary-value" id="cpfTotal">$0.00</div>
+            <div class="summary-note">Across four CPF accounts</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Combined assets</div>
+            <div class="summary-value" id="combinedTotal">$0.00</div>
+            <div class="summary-note" id="combinedNote">Portfolio plus CPF savings</div>
+          </article>
+        </section>
+
+        <section id="portfolio" aria-labelledby="portfolioTitle">
+          <div class="section-heading">
+            <div>
+              <h2 id="portfolioTitle">Portfolio</h2>
+              <p class="section-subtitle">Add accounts and update their balances whenever you like.</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="button primary" id="addAssetButton">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add account
+              </button>
+            </div>
+          </div>
+          <div class="portfolio-layout">
+            <article class="section-card">
+              <div class="table-wrap">
+                <table aria-label="Portfolio accounts">
+                  <thead><tr><th scope="col">Category</th><th scope="col">Account</th><th id="assetValueHeading" scope="col" style="text-align:right">Value</th><th scope="col" style="text-align:right">Portfolio %</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                  <tbody id="assetRows"></tbody>
+                  <tfoot id="assetFoot"></tfoot>
+                </table>
+              </div>
+            </article>
+            <article class="section-card allocation-card" aria-label="Portfolio allocation">
+              <div class="card-heading"><span>Allocation</span><span class="muted-small">by category</span></div>
+              <div class="donut-wrap">
+                <div class="donut" id="allocationDonut" role="img" aria-label="Portfolio allocation chart">
+                  <div class="donut-hole"><div class="donut-total" id="donutTotal">$0.00</div><div class="donut-caption">portfolio</div></div>
+                </div>
+              </div>
+              <div class="legend" id="allocationLegend"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="cpf" aria-labelledby="cpfTitle">
+          <div class="section-heading">
+            <div>
+              <h2 id="cpfTitle">CPF accounts</h2>
+              <p class="section-subtitle">Keep retirement savings visible alongside your portfolio.</p>
+            </div>
+          </div>
+          <article class="section-card cpf-card">
+            <div class="cpf-intro">Balances are separate from the portfolio allocation above.</div>
+            <div class="table-wrap">
+              <table class="cpf-table" aria-label="CPF account balances">
+                <thead><tr><th scope="col">Account</th><th scope="col">Interest rate · p.a.</th><th id="cpfBalanceHeading" scope="col" style="text-align:right">Balance</th></tr></thead>
+                <tbody id="cpfRows"></tbody>
+              </table>
+            </div>
+            <div class="cpf-intro">Rates shown are CPF base/floor rates; extra interest may increase the amount credited.</div>
+            <div class="cpf-total"><span>Total CPF savings</span><span id="cpfFootTotal">$0.00</span></div>
+          </article>
+        </section>
+
+        <section id="cpf-goals" aria-labelledby="cpfGoalsTitle">
+          <div class="section-heading">
+            <div>
+              <h2 id="cpfGoalsTitle">CPF goals</h2>
+              <p class="section-subtitle">Compare retirement-eligible CPF savings with a retirement-sum benchmark.</p>
+            </div>
+          </div>
+          <article class="section-card cpf-goals-card">
+            <div class="cpf-goal-controls">
+              <div>
+                <div class="eyebrow" id="cpfBenchmarkYear">2049 projection</div>
+                <p class="section-subtitle" id="cpfProjectionMethod">Projected from the 2027 BRS using the historical average growth rate.</p>
+              </div>
+              <label class="cpf-tier-select" for="cpfGoalTier">Retirement sum
+                <select id="cpfGoalTier">
+                  <option value="BRS">Basic (BRS)</option>
+                  <option value="FRS">Full (FRS)</option>
+                  <option value="ERS">Enhanced (ERS)</option>
+                </select>
+              </label>
+            </div>
+            <div class="cpf-payouts">
+              <div class="cpf-payouts-heading">
+                <div>
+                  <h3>Estimated monthly CPF LIFE income</h3>
+                  <p id="cpfPayoutYear">At age 65</p>
+                </div>
+              </div>
+              <p class="cpf-payout-sum">Based on <strong id="cpfPayoutSum">$0.00</strong> projected at 55</p>
+              <div class="cpf-payout-grid">
+                <article class="cpf-payout-card">
+                  <div class="cpf-payout-tier">Basic Plan</div>
+                  <div class="cpf-payout-value" id="cpfPayoutBASIC">$0</div>
+                  <div class="cpf-payout-detail" id="cpfPayoutDescriptionBASIC"></div>
+                  <div class="cpf-payout-breakeven" id="cpfPayoutBreakEvenBASIC"></div>
+                </article>
+                <article class="cpf-payout-card">
+                  <div class="cpf-payout-tier">Standard Plan</div>
+                  <div class="cpf-payout-value" id="cpfPayoutSTANDARD">$0</div>
+                  <div class="cpf-payout-detail" id="cpfPayoutDescriptionSTANDARD"></div>
+                  <div class="cpf-payout-breakeven" id="cpfPayoutBreakEvenSTANDARD"></div>
+                </article>
+                <article class="cpf-payout-card">
+                  <div class="cpf-payout-tier">Escalating Plan</div>
+                  <div class="cpf-payout-value" id="cpfPayoutESCALATING">$0</div>
+                  <div class="cpf-payout-detail" id="cpfPayoutDescriptionESCALATING"></div>
+                  <div class="cpf-payout-breakeven" id="cpfPayoutBreakEvenESCALATING"></div>
+                </article>
+              </div>
+              <p class="cpf-payout-note" id="cpfPayoutNote"></p>
+              <a class="cpf-payout-link" href="https://www.cpf.gov.sg/member/retirement-income/monthly-payouts/cpf-life" target="_blank" rel="noopener noreferrer">CPF LIFE details</a>
+            </div>
+            <div class="targets-summary">
+              <div class="target-metric"><div class="target-metric-label" id="cpfBenchmarkLabel">Selected projection</div><div class="target-metric-value" id="cpfBenchmarkValue">$0.00</div></div>
+              <div class="target-metric"><div class="target-metric-label">OA + SA + RA balance</div><div class="target-metric-value" id="cpfRetirementBalance">$0.00</div></div>
+              <div class="target-metric"><div class="target-metric-label" id="cpfGapLabel">Remaining to benchmark</div><div class="target-metric-value" id="cpfGoalGap">$0.00</div></div>
+              <div class="target-metric"><div class="target-metric-label">Progress</div><div class="target-metric-value" id="cpfGoalPercent">0%</div></div>
+            </div>
+            <div class="progress-block">
+              <div class="progress-meta"><span id="cpfGoalProgressLabel">CPF savings toward projected retirement sum</span><span id="cpfGoalProgressPercent">0%</span></div>
+              <div class="progress-track" role="progressbar" id="cpfGoalProgressBar" aria-label="CPF progress toward selected retirement sum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="cpfGoalProgressFill"></div></div>
+            </div>
+            <p class="targets-note">Counts OA + SA + RA; MediSave is excluded. Assumes FRS remains 2× and ERS 4× BRS. CPF has not published 2049 sums, and this does not project your CPF balance growth.</p>
+          </article>
+        </section>
+
+        <section id="targets" aria-labelledby="targetsTitle">
+          <div class="section-heading">
+            <div>
+              <h2 id="targetsTitle">Target board</h2>
+              <p class="section-subtitle">Expected amounts are prorated across each milestone’s dates. Progress counts funds remaining after earlier goals; hatching marks the gap between current and expected.</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="button primary" id="addTargetButton">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add target
+              </button>
+            </div>
+          </div>
+          <article class="section-card targets-card">
+            <div class="targets-summary">
+              <div class="target-metric"><div class="target-metric-label">Target pace through this month</div><div class="target-metric-value" id="targetTotal">$0.00</div></div>
+              <div class="target-metric"><div class="target-metric-label">Portfolio today</div><div class="target-metric-value" id="targetCurrent">$0.00</div></div>
+              <div class="target-metric"><div class="target-metric-label">Surplus / shortfall</div><div class="target-metric-value" id="targetDifference">$0.00</div></div>
+              <div class="target-metric"><div class="target-metric-label">Status</div><div class="status-pill" id="targetStatus">Add a target</div></div>
+            </div>
+            <p class="targets-note">Surplus = portfolio total minus the plan accrued through this month; future periods excluded.</p>
+            <div class="progress-block">
+              <div class="progress-meta"><span id="progressLabel">Add a milestone to see your progress</span><span id="progressPercent">0%</span></div>
+              <div class="progress-track" role="progressbar" id="progressBar" aria-label="Progress toward current milestones" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progressFill"></div></div>
+            </div>
+            <div class="table-wrap">
+              <table aria-label="Financial targets">
+                <thead><tr><th scope="col">Milestone</th><th scope="col">Period start</th><th scope="col">Period end</th><th scope="col" style="text-align:right">Goal</th><th scope="col" style="text-align:right">Expected amount</th><th scope="col">Progress · current vs expected</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+                <tbody id="targetRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+        <section id="settings" aria-labelledby="settingsTitle" hidden>
+          <div class="section-heading">
+            <div>
+              <h2 id="settingsTitle">Settings</h2>
+              <p class="section-subtitle">Personalize your dashboard. Changes are saved with your local data.</p>
+            </div>
+          </div>
+          <article class="section-card settings-card">
+            <form class="preferences-form settings-form" id="settingsForm">
+              <label class="settings-field">Your name <span class="muted-small">Optional</span>
+                <input id="settingsName" type="text" maxlength="60" autocomplete="name" placeholder="How should we greet you?">
+              </label>
+              <label class="settings-field">Currency
+                <select id="settingsCurrency"></select>
+              </label>
+              <label class="settings-field">Number format
+                <select id="settingsLocale"></select>
+              </label>
+              <label class="settings-field">Color theme
+                <select id="themeSelect" aria-label="Color theme">
+                  <option value="evergreen">Evergreen</option>
+                  <option value="sunrise">Sunrise</option>
+                  <option value="midnight">Midnight</option>
+                </select>
+              </label>
+              <label class="settings-check">
+                <input id="settingsCpf" type="checkbox">
+                <span><strong>Show Singapore CPF accounts and targets</strong><small>CPF balances and illustrative BRS, FRS, and ERS retirement goals. Turn this off if you do not use CPF.</small></span>
+              </label>
+              <div class="settings-actions">
+                <p class="settings-help">Your balances, targets, and preferences remain in <code>finance-data.json</code> on this computer. Use Export to make a separate backup.</p>
+                <button class="button primary" type="submit">Save settings</button>
+              </div>
+            </form>
+          </article>
+        </section>
+        <footer class="page-footer">A calmer view of your money.</footer>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      "use strict";
+
+      const THEME_NAMES = Object.freeze({
+        evergreen: "Evergreen",
+        sunrise: "Sunrise",
+        midnight: "Midnight"
+      });
+      const THEME_PALETTES = new Set([...Object.keys(THEME_NAMES), "christmas"]);
+      const CURRENCIES = Object.freeze([
+        ["USD", "US dollar"], ["SGD", "Singapore dollar"], ["EUR", "Euro"], ["GBP", "British pound"],
+        ["AUD", "Australian dollar"], ["CAD", "Canadian dollar"], ["NZD", "New Zealand dollar"],
+        ["INR", "Indian rupee"], ["JPY", "Japanese yen"], ["CNY", "Chinese yuan"],
+        ["CHF", "Swiss franc"], ["HKD", "Hong Kong dollar"], ["ZAR", "South African rand"],
+        ["BRL", "Brazilian real"]
+      ]);
+      const LOCALES = Object.freeze([
+        ["auto", "Use browser language"], ["en-US", "English (United States)"], ["en-GB", "English (United Kingdom)"],
+        ["en-SG", "English (Singapore)"], ["en-AU", "English (Australia)"], ["en-CA", "English (Canada)"],
+        ["de-DE", "German (Germany)"], ["fr-FR", "French (France)"], ["hi-IN", "Hindi (India)"],
+        ["ja-JP", "Japanese (Japan)"], ["zh-CN", "Chinese (China)"]
+      ]);
+      const CURRENCY_CODES = new Set(CURRENCIES.map(([code]) => code));
+      const LOCALE_CODES = new Set(LOCALES.map(([code]) => code));
+      const availableThemes = new Map(Object.entries(THEME_NAMES)
+        .map(([id, name]) => [id, { name, palette: id, decorations: null }]));
+      const decorationProperties = Object.freeze({
+        snowflakes: "--season-snowflakes",
+        garland: "--season-garland",
+        holly: "--season-holly",
+        ornaments: "--season-ornaments",
+        cardCorner: "--season-card-corner",
+        runner: "--season-runner"
+      });
+      const CHART_COLOR_COUNT = 8;
+      const CPF_ACCOUNTS = [
+        { id: "oa", label: "Ordinary Account (OA)" },
+        { id: "sa", label: "Special Account (SA)" },
+        { id: "ma", label: "Medisave Account (MA)" },
+        { id: "ra", label: "Retirement Account (RA)" }
+      ];
+      let currencyFormatter = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      let wholeCurrencyFormatter = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      const CPF_PAYOUT_AGE_GAP = 10;
+      const CPF_RA_ASSUMED_INTEREST_RATE = 0.04;
+      const CPF_LIFE_PLANS = Object.freeze({
+        BASIC: { name: "Basic", annualPayoutRate: 0.05, description: "Illustration assumes level payouts; actual Basic payouts vary as RA savings are drawn down." },
+        STANDARD: { name: "Standard", annualPayoutRate: 0.065, description: "Illustration assumes level monthly payouts." },
+        ESCALATING: { name: "Escalating", annualPayoutRate: 0.055, annualIncreaseRate: 0.02, description: "Starting payout illustration; increases 2% each year." }
+      });
+      const $ = (selector) => document.querySelector(selector);
+      let state;
+      let toastTimer;
+      let ready = false;
+      let pendingSave = Promise.resolve(true);
+
+      function setupSectionNavigation() {
+        const links = Array.from(document.querySelectorAll(".nav a[href^='#']"));
+        const crumb = $(".crumb");
+        if (!links.length) return;
+        const app = $("#appShell");
+        const settingsSection = $("#settings");
+        const dashboardSections = Array.from(document.querySelectorAll(".main-inner > section"))
+          .filter((section) => section !== settingsSection);
+        const footer = $(".page-footer");
+
+        const visibleLinks = () => links.filter((link) => !link.hidden);
+        const visibleSections = () => {
+          const candidates = app.classList.contains("settings-page")
+            ? [settingsSection]
+            : visibleLinks().filter((link) => link.hash !== "#settings")
+              .map((link) => document.querySelector(link.getAttribute("href")));
+          return candidates.filter((section) => section && !section.hidden);
+        };
+
+        let frame = 0;
+        let navigatedSection = null;
+        function showSettingsPage() {
+          app.classList.add("settings-page");
+          dashboardSections.forEach((section) => { section.hidden = true; });
+          settingsSection.hidden = false;
+          footer.hidden = true;
+          navigatedSection = settingsSection;
+          window.scrollTo(0, 0);
+          scheduleUpdate();
+        }
+
+        function showDashboardPage() {
+          app.classList.remove("settings-page");
+          dashboardSections.forEach((section) => { section.hidden = false; });
+          settingsSection.hidden = true;
+          footer.hidden = false;
+          renderSettings();
+        }
+
+        function updateActiveSection() {
+          frame = 0;
+          const sections = visibleSections();
+          const activeLinks = visibleLinks().filter((link) => sections.includes(document.querySelector(link.getAttribute("href"))));
+          let currentSection = navigatedSection && sections.includes(navigatedSection) ? navigatedSection : null;
+          if (!currentSection) {
+            if (!sections.length) return;
+            currentSection = sections[0];
+            const threshold = Math.min(180, window.innerHeight * 0.3);
+            sections.forEach((section) => {
+              if (section.getBoundingClientRect().top <= threshold) currentSection = section;
+            });
+            if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+              currentSection = sections[sections.length - 1];
+            }
+          }
+          const activeLink = activeLinks.find((link) => link.hash === `#${currentSection.id}`);
+          links.forEach((link) => {
+            const active = link === activeLink;
+            link.classList.toggle("active", active);
+            if (active) link.setAttribute("aria-current", "location");
+            else link.removeAttribute("aria-current");
+          });
+          if (crumb && activeLink) crumb.textContent = `Finance Tracker / ${activeLink.textContent.trim()}`;
+        }
+
+        function scheduleUpdate() {
+          if (!frame) frame = window.requestAnimationFrame(updateActiveSection);
+        }
+
+        function clearNavigationOverride() {
+          if (!navigatedSection) return;
+          navigatedSection = null;
+          scheduleUpdate();
+        }
+
+        window.addEventListener("scroll", scheduleUpdate, { passive: true });
+        window.addEventListener("resize", scheduleUpdate);
+        window.addEventListener("wheel", clearNavigationOverride, { passive: true });
+        window.addEventListener("touchstart", clearNavigationOverride, { passive: true });
+        window.addEventListener("pointerdown", clearNavigationOverride);
+        window.addEventListener("keydown", (event) => {
+          if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) {
+            clearNavigationOverride();
+          }
+        });
+        window.addEventListener("hashchange", () => {
+          if (window.location.hash === "#settings") showSettingsPage();
+          else showDashboardPage();
+          navigatedSection = visibleSections().find((section) => `#${section.id}` === window.location.hash) || null;
+          scheduleUpdate();
+        });
+        links.forEach((link) => link.addEventListener("click", (event) => {
+          if (link.hash === "#settings") {
+            event.preventDefault();
+            if (window.location.hash !== "#settings") window.history.pushState(null, "", "#settings");
+            showSettingsPage();
+            return;
+          }
+          if (app.classList.contains("settings-page")) showDashboardPage();
+          navigatedSection = visibleSections().find((section) => `#${section.id}` === link.hash) || null;
+          scheduleUpdate();
+        }));
+        if (window.location.hash === "#settings") showSettingsPage();
+        else navigatedSection = visibleSections().find((section) => `#${section.id}` === window.location.hash) || null;
+        updateActiveSection();
+      }
+
+      function uid() {
+        return (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function")
+          ? globalThis.crypto.randomUUID()
+          : `item-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+      }
+
+      function freshState() {
+        return {
+          snapshotDate: localDateISO(),
+          assets: [],
+          cpf: CPF_ACCOUNTS.map((account) => ({ id: account.id, value: 0 })),
+          targets: [],
+          settings: { setupComplete: false, displayName: "", currency: "USD", locale: "auto", cpfEnabled: false }
+        };
+      }
+
+      function localDateISO() {
+        const now = new Date();
+        return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      }
+
+      function safeValue(value) {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+      }
+
+      function parseMoneyInput(value) {
+        const cleaned = String(value).trim().replace(/[$,\s]/g, "");
+        if (!cleaned) return 0;
+        if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(cleaned)) return null;
+        const parsed = Number(cleaned);
+        return Number.isFinite(parsed) ? parsed : null;
+      }
+
+      function isDateString(value) {
+        const match = typeof value === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+        if (!match) return false;
+        const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+        return date.getUTCFullYear() === Number(match[1])
+          && date.getUTCMonth() === Number(match[2]) - 1
+          && date.getUTCDate() === Number(match[3]);
+      }
+
+      function shiftDate(value, years, days) {
+        const [year, month, day] = value.split("-").map(Number);
+        const nextYear = year + years;
+        const lastDay = new Date(Date.UTC(nextYear, month, 0)).getUTCDate();
+        return new Date(Date.UTC(nextYear, month - 1, Math.min(day, lastDay) + days)).toISOString().slice(0, 10);
+      }
+
+      function targetDueByDate(target, today) {
+        if (!isDateString(target.startDate) || !isDateString(target.endDate) || target.startDate > target.endDate || today < target.startDate) return 0;
+        const amount = safeValue(target.amount);
+        if (today >= target.endDate) return amount;
+
+        const [startYear, startMonth, startDay] = target.startDate.split("-").map(Number);
+        const [todayYear, todayMonth, todayDay] = today.split("-").map(Number);
+        const periodMonths = (Number(target.endDate.slice(0, 4)) - startYear) * 12
+          + (Number(target.endDate.slice(5, 7)) - startMonth) + 1;
+        if (periodMonths <= 0) return 0;
+
+        let monthsDue = (todayYear - startYear) * 12 + (todayMonth - startMonth);
+        if (todayDay >= startDay) monthsDue += 1;
+        monthsDue = Math.max(0, Math.min(periodMonths, monthsDue));
+        return amount * monthsDue / periodMonths;
+      }
+
+      function normalizeState(value) {
+        if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("This file is not a valid Finance Tracker backup.");
+        const base = freshState();
+        const assets = Array.isArray(value.assets) ? value.assets : [];
+        const targets = Array.isArray(value.targets) ? value.targets : [];
+        const cpf = Array.isArray(value.cpf) ? value.cpf : [];
+        if (value.settings !== undefined && (!value.settings || typeof value.settings !== "object" || Array.isArray(value.settings))) {
+          throw new Error("Dashboard settings are invalid.");
+        }
+        const existingCpfGoals = state && state.cpfGoals;
+        const importedCpfGoals = value.cpfGoals || {};
+        const rawCpfGoals = value.cpfGoals || existingCpfGoals;
+        let cpfGoals = null;
+        if (rawCpfGoals) {
+          cpfGoals = {
+            ...existingCpfGoals,
+            ...importedCpfGoals,
+            projection: {
+              ...(existingCpfGoals && existingCpfGoals.projection),
+              ...(importedCpfGoals.projection || {})
+            }
+          };
+          const projection = cpfGoals.projection;
+          if (!Number.isInteger(cpfGoals.targetYear)
+            || !["BRS", "FRS", "ERS"].includes(cpfGoals.selectedTier)
+            || !projection || !Number.isInteger(projection.baseYear) || projection.baseYear >= cpfGoals.targetYear
+            || !Number.isFinite(projection.baseBRS) || projection.baseBRS <= 0
+            || !Number.isFinite(projection.annualGrowthRate) || projection.annualGrowthRate <= -1
+            || !Number.isInteger(projection.rateStartYear) || !Number.isInteger(projection.rateEndYear)
+            || projection.rateEndYear <= projection.rateStartYear
+            || !Number.isInteger(projection.frsMultiplier) || projection.frsMultiplier <= 0
+            || !Number.isInteger(projection.ersMultiplier) || projection.ersMultiplier <= 0
+            || !Number.isFinite(projection.baseBRS * Math.pow(1 + projection.annualGrowthRate, cpfGoals.targetYear - projection.baseYear))) {
+            throw new Error("CPF retirement projection settings are missing or invalid.");
+          }
+          cpfGoals = {
+            selectedTier: cpfGoals.selectedTier,
+            targetYear: cpfGoals.targetYear,
+            projection: {
+              baseYear: projection.baseYear,
+              baseBRS: projection.baseBRS,
+              annualGrowthRate: projection.annualGrowthRate,
+              rateStartYear: projection.rateStartYear,
+              rateEndYear: projection.rateEndYear,
+              frsMultiplier: projection.frsMultiplier,
+              ersMultiplier: projection.ersMultiplier
+            }
+          };
+        }
+        const rawSettings = value.settings || {};
+        const legacyData = value.settings === undefined;
+        const settings = {
+          setupComplete: typeof rawSettings.setupComplete === "boolean" ? rawSettings.setupComplete : legacyData,
+          displayName: typeof rawSettings.displayName === "string" ? rawSettings.displayName.slice(0, 60) : "",
+          currency: CURRENCY_CODES.has(rawSettings.currency) ? rawSettings.currency : (legacyData && cpfGoals ? "SGD" : base.settings.currency),
+          locale: LOCALE_CODES.has(rawSettings.locale) ? rawSettings.locale : (legacyData && cpfGoals ? "en-SG" : base.settings.locale),
+          cpfEnabled: typeof rawSettings.cpfEnabled === "boolean" ? rawSettings.cpfEnabled : Boolean(legacyData && cpfGoals)
+        };
+        const normalized = {
+          snapshotDate: typeof value.snapshotDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.snapshotDate) ? value.snapshotDate : base.snapshotDate,
+          assets: assets.map((item) => ({
+            id: typeof item.id === "string" ? item.id : uid(),
+            category: typeof item.category === "string" ? item.category.slice(0, 60) : "Investments",
+            name: typeof item.name === "string" ? item.name.slice(0, 100) : "",
+            value: safeValue(item.value)
+          })),
+          cpf: CPF_ACCOUNTS.map((account) => {
+            const existing = cpf.find((item) => item && item.id === account.id);
+            const previous = state && state.cpf.find((item) => item.id === account.id);
+            const baseInterestRate = existing && Number.isFinite(existing.baseInterestRate)
+              ? existing.baseInterestRate
+              : previous && previous.baseInterestRate;
+            if (!Number.isFinite(baseInterestRate) || baseInterestRate < 0) {
+              throw new Error(`CPF interest rate for ${account.id.toUpperCase()} is missing or invalid.`);
+            }
+            return {
+              id: account.id,
+              value: existing ? safeValue(existing.value) : 0,
+              baseInterestRate
+            };
+          }),
+          targets: targets.map((item) => ({
+            id: typeof item.id === "string" ? item.id : uid(),
+            label: typeof item.label === "string" ? item.label.slice(0, 100) : "Milestone",
+            startDate: isDateString(item.startDate) ? item.startDate : "",
+            endDate: isDateString(item.endDate) ? item.endDate : "",
+            amount: safeValue(item.amount) || safeValue(item.currentTarget)
+          })),
+          settings
+        };
+        if (cpfGoals) normalized.cpfGoals = cpfGoals;
+        return normalized;
+      }
+
+      async function loadState() {
+        const response = await fetch("/api/data", { cache: "no-store" });
+        if (!response.ok) {
+          let reason = `Server returned ${response.status}.`;
+          try {
+            const body = await response.json();
+            if (body && body.error) reason = body.error;
+          } catch (_) {
+            // Keep the HTTP status when the server does not return JSON.
+          }
+          throw new Error(reason);
+        }
+        return normalizeState(await response.json());
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+      }
+
+      function money(value) { return currencyFormatter.format(safeValue(value)); }
+      function pct(value, total) { return total > 0 ? `${(value / total * 100).toFixed(1)}%` : "—"; }
+      function progressColorClass(progress) {
+        return progress >= 100 ? "milestone-complete"
+          : progress >= 70 ? "milestone-high"
+          : progress >= 40 ? "milestone-medium"
+          : "milestone-low";
+      }
+      function portfolioTotal() { return state.assets.reduce((sum, item) => sum + safeValue(item.value), 0); }
+      function cpfTotal() { return state.cpf.reduce((sum, item) => sum + safeValue(item.value), 0); }
+      function groupAssets() {
+        const groups = new Map();
+        state.assets.forEach((item) => {
+          const label = item.category.trim() || "Uncategorized";
+          groups.set(label, (groups.get(label) || 0) + safeValue(item.value));
+        });
+        return [...groups.entries()].sort((a, b) => b[1] - a[1]);
+      }
+
+      function showToast(message, isError) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.toggle("error", Boolean(isError));
+        toast.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("visible"), 3300);
+      }
+
+      function populatePreferenceOptions() {
+        for (const id of ["setupCurrency", "settingsCurrency"]) {
+          const select = $(`#${id}`);
+          select.replaceChildren(...CURRENCIES.map(([code, name]) => {
+            const option = document.createElement("option");
+            option.value = code;
+            option.textContent = `${code} — ${name}`;
+            return option;
+          }));
+        }
+        for (const id of ["setupLocale", "settingsLocale"]) {
+          const select = $(`#${id}`);
+          select.replaceChildren(...LOCALES.map(([code, name]) => {
+            const option = document.createElement("option");
+            option.value = code;
+            option.textContent = name;
+            return option;
+          }));
+        }
+      }
+
+      function updateCurrencyFormatters() {
+        const currencyCode = state.settings.currency;
+        const locale = state.settings.locale === "auto"
+          ? (navigator.language || "en-US")
+          : state.settings.locale;
+        currencyFormatter = new Intl.NumberFormat(locale, { style: "currency", currency: currencyCode });
+        wholeCurrencyFormatter = new Intl.NumberFormat(locale, {
+          style: "currency",
+          currency: currencyCode,
+          maximumFractionDigits: 0
+        });
+      }
+
+      function renderSettings() {
+        const { displayName, currency, locale, cpfEnabled } = state.settings;
+        const editingPreferences = $("#settingsForm").contains(document.activeElement)
+          || $("#setupForm").contains(document.activeElement);
+        if (!editingPreferences) {
+          $("#settingsName").value = displayName;
+          $("#settingsCurrency").value = currency;
+          $("#settingsLocale").value = locale;
+          $("#settingsCpf").checked = cpfEnabled;
+          $("#setupName").value = displayName;
+          $("#setupCurrency").value = currency;
+          $("#setupLocale").value = locale;
+          $("#setupCpf").checked = cpfEnabled;
+        }
+        $("#assetValueHeading").textContent = `Value · ${currency}`;
+        $("#cpfBalanceHeading").textContent = `Balance · ${currency}`;
+        $("#portfolioExclusion").hidden = !cpfEnabled;
+        const settingsPageActive = $("#appShell").classList.contains("settings-page");
+        $("#cpf").hidden = settingsPageActive || !cpfEnabled;
+        $("#cpfNavLink").hidden = !cpfEnabled;
+        $("#cpfSummaryCard").hidden = !cpfEnabled;
+        $("#summaryGrid").classList.toggle("cpf-disabled", !cpfEnabled);
+        $("#combinedNote").textContent = cpfEnabled
+          ? "Portfolio plus CPF savings"
+          : "Equals your portfolio total while CPF tracking is off";
+        $("#cpf-goals").hidden = settingsPageActive || !cpfEnabled || !state.cpfGoals;
+        $("#cpfGoalsNavLink").hidden = !cpfEnabled || !state.cpfGoals;
+        $("#pageTitle").textContent = displayName ? `Welcome, ${displayName}.` : "A clearer view of your money.";
+        document.title = `${displayName || "Finance Tracker"} — Personal finances`;
+      }
+
+      function showWelcome() {
+        $("#appShell").hidden = true;
+        $("#welcomeScreen").hidden = false;
+      }
+
+      function showDashboard() {
+        $("#welcomeScreen").hidden = true;
+        $("#appShell").hidden = false;
+      }
+
+      async function savePreferences(formPrefix) {
+        const previous = { ...state.settings };
+        state.settings = {
+          setupComplete: true,
+          displayName: $(`#${formPrefix}Name`).value.trim().slice(0, 60),
+          currency: $(`#${formPrefix}Currency`).value,
+          locale: $(`#${formPrefix}Locale`).value,
+          cpfEnabled: $(`#${formPrefix}Cpf`).checked
+        };
+        try {
+          updateCurrencyFormatters();
+          render();
+        } catch (error) {
+          state.settings = previous;
+          updateCurrencyFormatters();
+          render();
+          showToast(`Could not apply these settings: ${error.message}`, true);
+          return false;
+        }
+        if (!await persist()) {
+          state.settings = previous;
+          updateCurrencyFormatters();
+          render();
+          return false;
+        }
+        showToast("Your preferences have been saved.");
+        return true;
+      }
+
+      function setTheme(themeName, savePreference) {
+        const theme = availableThemes.get(themeName);
+        if (!theme) {
+          throw new Error(`Unknown theme: ${themeName}`);
+        }
+        const root = document.documentElement;
+        root.dataset.theme = theme.palette;
+        if (theme.decorations) {
+          root.dataset.themePack = themeName;
+          if (theme.decorations.runner) root.dataset.themeRunner = "true";
+          else delete root.dataset.themeRunner;
+          for (const [key, property] of Object.entries(decorationProperties)) {
+            const assetUrl = theme.decorations[key];
+            if (assetUrl) root.style.setProperty(property, `url("${assetUrl}")`);
+            else root.style.removeProperty(property);
+          }
+        } else {
+          delete root.dataset.themePack;
+          delete root.dataset.themeRunner;
+          for (const property of Object.values(decorationProperties)) root.style.removeProperty(property);
+        }
+        $("#themeSelect").value = themeName;
+        $("#themeColorMeta").content = getComputedStyle(document.documentElement).getPropertyValue("--page-bg").trim();
+        if (savePreference) {
+          try {
+            localStorage.setItem("retired-theme", themeName);
+          } catch (error) {
+            showToast(`Theme changed, but its preference could not be saved: ${error.message}`, true);
+          }
+        }
+        if (state) render();
+      }
+
+      function loadThemePreference() {
+        let themeName = "evergreen";
+        try {
+          const savedTheme = localStorage.getItem("retired-theme");
+          if (availableThemes.has(savedTheme)) themeName = savedTheme;
+        } catch (error) {
+          showToast(`Could not load the saved theme preference: ${error.message}`, true);
+        }
+        setTheme(themeName, false);
+      }
+
+      async function loadThemePacks() {
+        const response = await fetch("/api/themes", { cache: "no-store" });
+        if (!response.ok) throw new Error(`Server returned ${response.status}.`);
+        const body = await response.json();
+        if (!body || !Array.isArray(body.themes)) throw new Error("The theme pack list is invalid.");
+        for (const theme of body.themes) {
+          if (!theme || typeof theme.id !== "string" || typeof theme.name !== "string"
+            || typeof theme.palette !== "string" || !THEME_PALETTES.has(theme.palette)
+            || !theme.decorations || typeof theme.decorations !== "object"
+            || availableThemes.has(theme.id)) {
+            throw new Error("A theme pack has invalid or duplicate metadata.");
+          }
+          availableThemes.set(theme.id, theme);
+          const option = document.createElement("option");
+          option.value = theme.id;
+          option.textContent = theme.name;
+          $("#themeSelect").append(option);
+        }
+      }
+
+      $("#themeSelect").addEventListener("change", (event) => {
+        try {
+          setTheme(event.currentTarget.value, true);
+        } catch (error) {
+          showToast(`Could not apply theme: ${error.message}`, true);
+        }
+      });
+
+      $("#setupForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!ready || !await savePreferences("setup")) return;
+        showDashboard();
+        setupSectionNavigation();
+      });
+
+      $("#settingsForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!ready) return;
+        await savePreferences("settings");
+      });
+
+      function persist() {
+        const serialized = JSON.stringify(state);
+        $("#saveState").textContent = "Saving to local file…";
+        const save = pendingSave.catch(() => false).then(async () => {
+          const response = await fetch("/api/data", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: serialized
+          });
+          if (!response.ok) {
+            let reason = `Server returned ${response.status}.`;
+            try {
+              const body = await response.json();
+              if (body && body.error) reason = body.error;
+            } catch (_) {
+              // Keep the HTTP status when the server does not return JSON.
+            }
+            throw new Error(reason);
+          }
+          $("#saveState").innerHTML = '<span class="save-dot"></span>Saved to finance-data.json';
+          return true;
+        }).catch((error) => {
+          $("#saveState").textContent = "Could not save local file";
+          showToast(`Your changes were not saved to finance-data.json: ${error.message}`, true);
+          return false;
+        });
+        pendingSave = save;
+        return save;
+      }
+
+      function inputField(type, id, field, value, label, options) {
+        const extra = options || {};
+        const attrs = type === "money"
+          ? 'type="text" inputmode="decimal" maxlength="18" autocomplete="off"'
+          : type === "date" ? 'type="date"'
+          : `type="text" maxlength="${extra.maxlength || 100}"`;
+        const displayValue = type === "money" ? money(value) : value;
+        return `<input class="${extra.className}" ${attrs} value="${escapeHtml(displayValue)}" data-kind="${type}" data-id="${escapeHtml(id)}" data-field="${field}" aria-label="${escapeHtml(label)}"${extra.list ? ` list="${extra.list}"` : ""}>`;
+      }
+
+      function renderAssets(total, groups) {
+        const computedStyles = getComputedStyle(document.documentElement);
+        const chartColors = Array.from({ length: CHART_COLOR_COUNT }, (_, index) => computedStyles.getPropertyValue(`--chart-${index + 1}`).trim());
+        const colorByCategory = new Map(groups.map((group, index) => [group[0], chartColors[index % chartColors.length]]));
+        $("#assetRows").innerHTML = state.assets.length
+          ? state.assets.map((item) => `<tr>
+              <td>${inputField("text", item.id, "category", item.category, "Category", { className: "category-input", maxlength: 60 })}</td>
+              <td>${inputField("text", item.id, "name", item.name, "Account name", { className: "account-input account-name-input", maxlength: 100 })}</td>
+              <td>${inputField("money", item.id, "value", item.value, `${item.name || "Account"} balance in ${state.settings.currency}`, { className: "account-input amount-input" })}</td>
+              <td class="share-cell">${pct(safeValue(item.value), total)}</td>
+              <td><button type="button" class="remove-button" data-action="remove-asset" data-id="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.name || "account")}"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></td>
+            </tr>`).join("")
+          : '<tr><td class="empty-cell" colspan="5">No accounts yet. Add one to start building your portfolio.</td></tr>';
+        $("#assetFoot").innerHTML = state.assets.length
+          ? `<tr><td colspan="2">Portfolio total</td><td class="share-cell">${money(total)}</td><td class="share-cell">${total ? "100%" : "—"}</td><td></td></tr>`
+          : "";
+
+        $("#allocationLegend").innerHTML = groups.length
+          ? groups.map(([label, amount], index) => `<div class="legend-row"><span class="legend-dot" style="background:${colorByCategory.get(label)}"></span><span class="legend-name" title="${escapeHtml(label)}">${escapeHtml(label)}</span><span class="legend-value">${pct(amount, total)}</span></div>`).join("")
+          : '<div class="target-empty">Add an account to see your allocation.</div>';
+        if (total > 0 && groups.length) {
+          let cursor = 0;
+          const stops = groups.map(([label, amount]) => {
+            const start = cursor;
+            cursor += amount / total * 100;
+            return `${colorByCategory.get(label)} ${start.toFixed(2)}% ${cursor.toFixed(2)}%`;
+          });
+          $("#allocationDonut").style.background = `conic-gradient(${stops.join(", ")})`;
+        } else {
+          $("#allocationDonut").style.background = "conic-gradient(var(--progress-track) 0 100%)";
+        }
+        $("#allocationDonut").setAttribute("aria-label", groups.length ? `Portfolio allocation across ${groups.length} categories` : "No portfolio allocation yet");
+      }
+
+      function renderCpf(total) {
+        $("#cpfRows").innerHTML = CPF_ACCOUNTS.map((account) => {
+          const cpfAccount = state.cpf.find((item) => item.id === account.id);
+          const value = cpfAccount?.value || 0;
+          const raNote = account.id === "ra"
+            ? `<span class="cpf-account-note">CPF creates your RA at age 55 and transfers savings from SA/OA; a zero balance before then is expected.</span>`
+            : "";
+          return `<tr><td class="cpf-label">${account.label}${raNote}</td><td class="cpf-rate">${(cpfAccount.baseInterestRate * 100).toFixed(2)}%</td><td>${inputField("money", account.id, "value", value, `${account.label} balance in ${state.settings.currency}`, { className: "cpf-input amount-input" })}</td></tr>`;
+        }).join("");
+        $("#cpfFootTotal").textContent = money(total);
+      }
+
+      function renderCpfGoals() {
+        if (!state.cpfGoals) return;
+        const { targetYear, selectedTier, projection } = state.cpfGoals;
+        const growthYears = targetYear - projection.baseYear;
+        const projectedBrs = projection.baseBRS * Math.pow(1 + projection.annualGrowthRate, growthYears);
+        const benchmarks = {
+          BRS: Math.round(projectedBrs),
+          FRS: Math.round(projectedBrs * projection.frsMultiplier),
+          ERS: Math.round(projectedBrs * projection.ersMultiplier)
+        };
+        const target = benchmarks[selectedTier];
+        renderCpfPayouts(benchmarks[selectedTier], selectedTier, targetYear);
+        const eligibleBalance = state.cpf
+          .filter((account) => ["oa", "sa", "ra"].includes(account.id))
+          .reduce((sum, account) => sum + safeValue(account.value), 0);
+        const remaining = target - eligibleBalance;
+        const progress = target > 0 ? eligibleBalance / target * 100 : 0;
+        const cappedProgress = Math.min(100, progress);
+
+        $("#cpfGoalTier").value = selectedTier;
+        $("#cpfBenchmarkYear").textContent = `${targetYear} projection`;
+        $("#cpfProjectionMethod").textContent = `From ${projection.baseYear} BRS, compounded at ${(projection.annualGrowthRate * 100).toFixed(2)}% historical CAGR (${projection.rateStartYear}–${projection.rateEndYear}).`;
+        $("#cpfBenchmarkLabel").textContent = `${selectedTier} projection`;
+        $("#cpfBenchmarkValue").textContent = money(target);
+        $("#cpfRetirementBalance").textContent = money(eligibleBalance);
+        $("#cpfGapLabel").textContent = remaining >= 0 ? "Remaining to benchmark" : "Above benchmark";
+        $("#cpfGoalGap").textContent = money(Math.abs(remaining));
+        $("#cpfGoalPercent").textContent = `${Math.round(progress)}%`;
+        $("#cpfGoalProgressLabel").textContent = `${money(eligibleBalance)} toward ${money(target)} ${selectedTier} in ${targetYear}`;
+        $("#cpfGoalProgressPercent").textContent = `${Math.round(progress)}%`;
+        $("#cpfGoalProgressFill").className = `progress-fill ${progressColorClass(progress)}`;
+        $("#cpfGoalProgressFill").style.width = `${cappedProgress}%`;
+        $("#cpfGoalProgressBar").setAttribute("aria-valuenow", String(Math.round(cappedProgress)));
+      }
+
+      function renderCpfPayouts(retirementSum, selectedTier, targetYear) {
+        const payoutYear = targetYear + CPF_PAYOUT_AGE_GAP;
+        const growthToPayout = Math.pow(1 + CPF_RA_ASSUMED_INTEREST_RATE, CPF_PAYOUT_AGE_GAP);
+        const tierLabel = { BRS: "Basic (BRS)", FRS: "Full (FRS)", ERS: "Enhanced (ERS)" }[selectedTier];
+        $("#cpfPayoutYear").textContent = `At age 65 · around ${payoutYear}`;
+        $("#cpfPayoutSum").textContent = money(retirementSum);
+        Object.entries(CPF_LIFE_PLANS).forEach(([planId, plan]) => {
+          const monthlyPayout = retirementSum * growthToPayout * plan.annualPayoutRate / 12;
+          $(`#cpfPayout${planId}`).textContent = wholeCurrencyFormatter.format(Math.round(monthlyPayout));
+          $(`#cpfPayoutDescription${planId}`).textContent = plan.description;
+          const yearsToBreakEven = plan.annualIncreaseRate
+            ? Math.log(1 + plan.annualIncreaseRate / plan.annualPayoutRate) / Math.log(1 + plan.annualIncreaseRate)
+            : 1 / plan.annualPayoutRate;
+          $(`#cpfPayoutBreakEven${planId}`).textContent = `Approx. break-even: age ${Math.round(65 + yearsToBreakEven)}`;
+        });
+        const payoutAssumptions = Object.entries(CPF_LIFE_PLANS)
+          .map(([, plan]) => `${plan.name} ${(plan.annualPayoutRate * 100).toFixed(1)}%${plan.annualIncreaseRate ? ` + ${(plan.annualIncreaseRate * 100).toFixed(0)}% yearly` : ""}`)
+          .join(", ");
+        $("#cpfPayoutNote").textContent = `CPF LIFE is longevity insurance, not an investment; these ages are payout comparisons, not profit guarantees. Break-even compares cumulative payouts with the estimated age-65 premium and ignores inflation and investment returns. Illustrative only—not CPF Board quotes. Assumes the selected ${tierLabel} sum at 55 grows at 4% yearly to 65, with payout assumptions of ${payoutAssumptions}.`;
+      }
+
+      function renderTargets(total) {
+        const today = localDateISO();
+        const target = state.targets.reduce((sum, item) => sum + targetDueByDate(item, today), 0);
+        const difference = target > 0 ? total - target : null;
+        const hasDatedTarget = state.targets.some((item) => safeValue(item.amount) > 0
+          && isDateString(item.startDate) && isDateString(item.endDate) && item.startDate <= item.endDate);
+        const progress = target > 0 ? Math.min(100, total / target * 100) : 0;
+        $("#targetTotal").textContent = money(target);
+        $("#targetCurrent").textContent = money(total);
+        $("#targetDifference").textContent = difference === null ? "—" : `${difference < 0 ? "−" : "+"}${money(Math.abs(difference))}`;
+        $("#targetDifference").style.color = difference === null ? "var(--muted)" : difference < 0 ? "var(--danger)" : "var(--accent-strong)";
+        $("#targetStatus").textContent = !state.targets.length ? "No target set"
+          : !hasDatedTarget ? "Set target dates"
+          : target === 0 ? "Not due yet"
+          : difference >= 0 ? "On pace" : "Behind pace";
+        $("#targetStatus").classList.toggle("good", target > 0 && difference >= 0);
+        $("#progressLabel").textContent = target > 0
+          ? `${money(total)} of ${money(target)} planned through this month`
+          : "No target amount has accrued yet";
+        $("#progressPercent").textContent = target > 0 ? `${Math.round(progress)}%` : "—";
+        $("#progressFill").className = `progress-fill ${progressColorClass(progress)}`;
+        $("#progressFill").style.width = `${progress}%`;
+        $("#progressBar").setAttribute("aria-valuenow", String(Math.round(progress)));
+        let previousMilestoneTotal = 0;
+        $("#targetRows").innerHTML = state.targets.length
+          ? state.targets.map((item) => {
+              const milestoneAmount = safeValue(item.amount);
+              const balanceForMilestone = Math.max(0, total - previousMilestoneTotal);
+              const onTrackBalance = targetDueByDate(item, today);
+              const progress = milestoneAmount > 0 ? balanceForMilestone / milestoneAmount * 100 : 0;
+              const progressWidth = Math.min(100, progress);
+              const currentBarWidth = progressWidth;
+              const expectedProgress = milestoneAmount > 0 ? Math.min(100, onTrackBalance / milestoneAmount * 100) : 0;
+              const differenceLeft = Math.min(currentBarWidth, expectedProgress);
+              const differenceWidth = Math.abs(currentBarWidth - expectedProgress);
+              const differenceType = currentBarWidth < expectedProgress ? "shortfall" : "surplus";
+              const progressClass = progressColorClass(progressWidth);
+              previousMilestoneTotal += milestoneAmount;
+              return `<tr>
+              <td>${inputField("text", item.id, "label", item.label, "Milestone name", { className: "goal-input", maxlength: 100 })}</td>
+              <td>${inputField("date", item.id, "startDate", item.startDate, `${item.label} period start`, { className: "goal-input date-input" })}</td>
+              <td>${inputField("date", item.id, "endDate", item.endDate, `${item.label} period end`, { className: "goal-input date-input" })}</td>
+              <td>${inputField("money", item.id, "amount", item.amount, `${item.label} goal in ${state.settings.currency}`, { className: "goal-input amount-input" })}</td>
+              <td class="share-cell">${money(onTrackBalance)}</td>
+              <td><div class="milestone-progress"><div class="progress-track milestone-progress-track" role="progressbar" aria-label="Current progress toward ${escapeHtml(item.label)} compared with expected ${Math.round(expectedProgress)}%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progressWidth)}"><div class="progress-fill ${progressClass}" style="width:${currentBarWidth}%"></div>${differenceWidth > 0 ? `<span class="progress-difference ${differenceType}" aria-hidden="true" style="left:${differenceLeft}%;width:${differenceWidth}%"></span>` : ""}<span class="progress-expected-marker" aria-hidden="true" style="left:${expectedProgress}%"></span></div><span class="milestone-progress-value ${progressClass}">${milestoneAmount > 0 ? `${Math.round(progressWidth)}%/${Math.round(expectedProgress)}%` : "—"}</span></div></td>
+              <td><button type="button" class="remove-button" data-action="remove-target" data-id="${escapeHtml(item.id)}" aria-label="Remove ${escapeHtml(item.label)}"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></td>
+            </tr>`;
+            }).join("")
+          : '<tr><td class="empty-cell" colspan="7">No milestones yet. Add a target to start tracking your progress.</td></tr>';
+      }
+
+      function render() {
+        updateCurrencyFormatters();
+        renderSettings();
+        const assetsTotal = portfolioTotal();
+        const savingsTotal = cpfTotal();
+        const groups = groupAssets();
+        $("#snapshotDate").value = state.snapshotDate;
+        $("#portfolioTotal").textContent = money(assetsTotal);
+        $("#cpfTotal").textContent = money(savingsTotal);
+        $("#cpfFootTotal").textContent = money(savingsTotal);
+        $("#combinedTotal").textContent = money(assetsTotal + (state.settings.cpfEnabled ? savingsTotal : 0));
+        $("#donutTotal").textContent = money(assetsTotal);
+        $("#portfolioNote").textContent = `${state.assets.length} ${state.assets.length === 1 ? "account" : "accounts"} across your portfolio`;
+        renderAssets(assetsTotal, groups);
+        renderCpf(savingsTotal);
+        renderCpfGoals();
+        renderTargets(assetsTotal);
+      }
+
+      async function addAsset() {
+        if (!ready) return;
+        const item = { id: uid(), category: "Investments", name: "", value: 0 };
+        state.assets.push(item);
+        if (!await persist()) {
+          state.assets.pop();
+          render();
+          return;
+        }
+        render();
+        const input = [...document.querySelectorAll('[data-kind="text"][data-field="name"]')].find((candidate) => candidate.dataset.id === item.id);
+        if (input) input.focus();
+      }
+
+      async function addTarget() {
+        if (!ready) return;
+        const previousEnd = state.targets.map((target) => target.endDate).filter(isDateString).sort().pop();
+        const startDate = previousEnd ? shiftDate(previousEnd, 0, 1) : freshState().snapshotDate;
+        const item = {
+          id: uid(),
+          label: `Milestone ${state.targets.length + 1}`,
+          startDate,
+          endDate: shiftDate(startDate, 3, -1),
+          amount: 0
+        };
+        state.targets.push(item);
+        if (!await persist()) {
+          state.targets.pop();
+          render();
+          return;
+        }
+        render();
+        const input = [...document.querySelectorAll('[data-kind="text"][data-field="label"]')].find((candidate) => candidate.dataset.id === item.id);
+        if (input) { input.focus(); input.select(); }
+      }
+
+      document.addEventListener("focusin", (event) => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement) || input.dataset.kind !== "money") return;
+        const item = state.assets.find((entry) => entry.id === input.dataset.id)
+          || state.targets.find((entry) => entry.id === input.dataset.id)
+          || state.cpf.find((entry) => entry.id === input.dataset.id);
+        if (item) input.value = String(item[input.dataset.field] || 0);
+      });
+
+      document.addEventListener("focusout", (event) => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement) || input.dataset.kind !== "money") return;
+        const parsed = parseMoneyInput(input.value);
+        if (parsed !== null) input.value = money(parsed);
+      });
+
+      document.addEventListener("change", async (event) => {
+        if (!ready) return;
+        const input = event.target;
+        if (input instanceof HTMLSelectElement && input.id === "cpfGoalTier") {
+          const previous = state.cpfGoals.selectedTier;
+          state.cpfGoals.selectedTier = input.value;
+          if (!await persist()) state.cpfGoals.selectedTier = previous;
+          render();
+          return;
+        }
+        if (!(input instanceof HTMLInputElement)) return;
+        let revert;
+        if (input.id === "snapshotDate") {
+          const previous = state.snapshotDate;
+          state.snapshotDate = input.value || freshState().snapshotDate;
+          revert = () => { state.snapshotDate = previous; };
+        } else if (input.dataset.kind && input.dataset.id && input.dataset.field) {
+          const item = state.assets.find((entry) => entry.id === input.dataset.id)
+            || state.targets.find((entry) => entry.id === input.dataset.id)
+            || state.cpf.find((entry) => entry.id === input.dataset.id);
+          if (!item) return;
+          const field = input.dataset.field;
+          const previous = item[field];
+          if (input.dataset.kind === "money" && parseMoneyInput(input.value) === null) {
+            showToast("Enter a non-negative amount with up to two decimal places.", true);
+            render();
+            return;
+          }
+          item[field] = input.dataset.kind === "money" ? parseMoneyInput(input.value)
+            : input.dataset.kind === "date" ? (isDateString(input.value) ? input.value : "")
+            : input.value.slice(0, field === "category" ? 60 : 100);
+          revert = () => { item[field] = previous; };
+          if (item.startDate && item.endDate && item.startDate > item.endDate) {
+            revert();
+            showToast("Period start must be on or before its end date.", true);
+            render();
+            return;
+          }
+        } else {
+          return;
+        }
+        if (!await persist()) revert();
+        render();
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!ready) return;
+        const button = event.target.closest("button");
+        if (!button) return;
+        if (button.id === "addAssetButton") addAsset();
+        if (button.id === "addTargetButton") addTarget();
+        if (button.id === "exportButton") exportData();
+        if (button.id === "importButton") $("#importFile").click();
+        if (button.dataset.action === "remove-asset") {
+          const index = state.assets.findIndex((item) => item.id === button.dataset.id);
+          if (index < 0) return;
+          const [removed] = state.assets.splice(index, 1);
+          persist().then((saved) => {
+            if (!saved) state.assets.splice(index, 0, removed);
+            render();
+          });
+        }
+        if (button.dataset.action === "remove-target") {
+          const index = state.targets.findIndex((item) => item.id === button.dataset.id);
+          if (index < 0) return;
+          const [removed] = state.targets.splice(index, 1);
+          persist().then((saved) => {
+            if (!saved) state.targets.splice(index, 0, removed);
+            render();
+          });
+        }
+      });
+
+      function exportData() {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `finance-tracker-${state.snapshotDate || "backup"}.json`;
+          link.click();
+          URL.revokeObjectURL(url);
+          showToast("Your finance backup is ready to download.");
+        } catch (error) {
+          showToast(`Could not export your backup: ${error.message}`, true);
+        }
+      }
+
+      $("#importFile").addEventListener("change", async (event) => {
+        if (!ready) return;
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        try {
+          const imported = normalizeState(JSON.parse(await file.text()));
+          const previous = state;
+          state = imported;
+          if (await persist()) {
+            render();
+            showToast("Your data file has been updated from the backup.");
+          } else {
+            state = previous;
+            render();
+          }
+        } catch (error) {
+          showToast(`Could not import that file: ${error.message}`, true);
+        } finally {
+          event.target.value = "";
+        }
+      });
+
+      async function initialize() {
+        try {
+          try {
+            await loadThemePacks();
+          } catch (error) {
+            showToast(`Could not load seasonal themes: ${error.message}`, true);
+          }
+          loadThemePreference();
+          state = await loadState();
+          ready = true;
+          $("#saveState").innerHTML = '<span class="save-dot"></span>Loaded from finance-data.json';
+          render();
+          if (state.settings.setupComplete) {
+            showDashboard();
+            setupSectionNavigation();
+          } else {
+            showWelcome();
+          }
+        } catch (error) {
+          $("#welcomeScreen").hidden = true;
+          $("#appShell").hidden = false;
+          $("#saveState").textContent = "Local data file unavailable";
+          $(".main-inner:not(.startup-error)").hidden = true;
+          $("#startupError").hidden = false;
+          $("#startupError").textContent = `Could not load finance-data.json: ${error.message}. Start the dashboard with start-finance-tracker.bat.`;
+        }
+      }
+
+      populatePreferenceOptions();
+      initialize();
+    })();
+  </script>
+</body>
+</html>

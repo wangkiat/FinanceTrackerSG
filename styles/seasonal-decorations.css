@@ -1,0 +1,148 @@
+:root[data-theme-pack] body {
+  background-color: var(--page-bg);
+  background-image: var(--season-snowflakes, none);
+  background-repeat: repeat;
+  background-size: 240px 240px;
+  background-attachment: fixed;
+}
+
+:root[data-theme-pack] .sidebar {
+  background-image: linear-gradient(var(--season-card-wash), var(--season-card-wash)), var(--season-holly, none);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center, right 9px bottom 112px;
+  background-size: auto, 132px auto;
+}
+
+:root[data-theme-pack] .topbar {
+  position: relative;
+  padding-top: 28px;
+  margin-bottom: 10px;
+}
+
+:root[data-theme-pack] .topbar::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 26px;
+  background: var(--season-garland, none) center / 100% 100% no-repeat;
+  content: "";
+  pointer-events: none;
+}
+
+:root[data-theme-pack] .topbar > * {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-theme-pack] .summary-card {
+  position: relative;
+  overflow: hidden;
+  background-image: var(--season-snowflakes, none);
+  background-repeat: no-repeat;
+  background-position: right -56px bottom -72px;
+  background-size: 190px 190px;
+}
+
+:root[data-theme-pack] .summary-card:not(.featured) {
+  background-image: linear-gradient(var(--season-card-wash), var(--season-card-wash)), var(--season-card-corner, none), var(--season-snowflakes, none);
+  background-position: center, right 6px top 4px, right -56px bottom -72px;
+  background-size: auto, 105px 64px, 190px 190px;
+  background-repeat: no-repeat, no-repeat, no-repeat;
+}
+
+:root[data-theme-pack] .summary-card.featured {
+  background-image: var(--season-ornaments, none);
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 155px auto;
+}
+
+:root[data-theme-pack] .cpf-payout-card {
+  background-image: linear-gradient(var(--season-card-wash), var(--season-card-wash)), var(--season-card-corner, none);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center, right top;
+  background-size: auto, 92px 56px;
+}
+
+:root[data-theme-pack] .section-card {
+  background-image: linear-gradient(var(--season-card-wash), var(--season-card-wash)), var(--season-card-corner, none);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center, right top;
+  background-size: auto, 125px 76px;
+}
+
+:root[data-theme-pack] .section-heading h2::before {
+  display: inline-block;
+  width: 23px;
+  height: 20px;
+  margin-right: 7px;
+  background: var(--season-holly, none) center / contain no-repeat;
+  content: "";
+  vertical-align: -4px;
+}
+
+:root[data-theme-pack] .privacy-card {
+  background-image: linear-gradient(var(--season-card-wash), var(--season-card-wash)), var(--season-holly, none);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center, right -24px bottom -22px;
+  background-size: auto, 92px auto;
+}
+
+:root[data-theme-pack] .cpf-payouts {
+  background-image: linear-gradient(var(--season-card-wash), var(--season-card-wash)), var(--season-snowflakes, none);
+  background-repeat: no-repeat, repeat;
+  background-size: auto, 180px 180px;
+}
+
+:root[data-theme-pack="christmas"] .progress-fill {
+  --progress-stripe-color: var(--accent);
+  background-image: repeating-linear-gradient(135deg, var(--progress-stripe-color) 0 7px, var(--surface) 7px 14px);
+}
+
+:root[data-theme-pack="christmas"] .progress-fill.milestone-low {
+  --progress-stripe-color: var(--progress-low);
+}
+
+:root[data-theme-pack="christmas"] .progress-fill.milestone-medium {
+  --progress-stripe-color: var(--progress-medium);
+}
+
+:root[data-theme-pack="christmas"] .progress-fill.milestone-high {
+  --progress-stripe-color: var(--progress-high);
+}
+
+:root[data-theme-pack="christmas"] .progress-fill.milestone-complete {
+  --progress-stripe-color: var(--progress-complete);
+}
+
+:root[data-theme-runner] .progress-track {
+  overflow: visible;
+}
+
+:root[data-theme-runner] .progress-fill {
+  position: relative;
+  overflow: visible;
+}
+
+:root[data-theme-runner] .progress-fill::after {
+  position: absolute;
+  top: -10px;
+  right: 0;
+  width: 52px;
+  height: 38px;
+  background: var(--season-runner) center / cover no-repeat;
+  content: "";
+  pointer-events: none;
+  animation: runner-bob .24s steps(2, end) infinite alternate;
+  z-index: 4;
+}
+
+@keyframes runner-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme-runner] .progress-fill::after { animation: none; }
+}
